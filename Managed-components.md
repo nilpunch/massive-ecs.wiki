@@ -12,8 +12,7 @@ A type is an unmanaged type if it's any of the following types:
 
 In `Massive`, any type can be used as a component. Even classes will do.
 
-In general, it is preferable to use unmanaged types as components. They are blittable and therefore can be saved in very efficient manner.  
-But it doesn't really matter when using ECS without rollbacks. All types of components work just fine.
+As a rule of thumb, use unmanaged types as components whenever possible. They are blittable and therefore can be saved in very efficient manner.
 
 ## Rollbacks for managed components
 
