@@ -17,9 +17,9 @@ But it doesn't really matter when using ECS without rollbacks.
 
 ## Rollbacks for managed components
 
-When you want to use rollbacks, it is very different story for managed components. By default, they are saved byte-by-byte, as any unmanaged type. But this means that we copy all the managed references, not the data that these references point to. So, the component data will not be saved and the rollbacks will not be performed.
+When you want to use rollbacks with managed components, there is a problem. By default, they are saved byte-by-byte, as any unmanaged type. But this means that we copy all the managed references, not the data that these references point to. So, the component data will not be saved and the rollbacks will not be performed.
 
-To use rollbacks with managed types, `Massive` provides `IManamged<T>` interface, that allow customize saving of component:
+To use rollbacks with managed types, `Massive` provides `IManaged<T>` interface, that allow you to customize saving of the component:
 
 ```cs
 public struct Inventory : IManaged<Inventory>
