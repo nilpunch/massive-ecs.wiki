@@ -10,11 +10,39 @@ A type is an unmanaged type if it's any of the following types:
 - A [tuple](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-tuples) whose members are all of an unmanaged type
 - Any user-defined [struct](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct) type that contains fields of unmanaged types only
 
-Mainly, it is preferable to use unmanaged types as components. They are blittable and therefore can be saved in very efficient manner.  
-But it doesn't really matter when using ECS without rollbacks. Managed types also work just fine.
+In `Massive`, you can use any type as component. Even classes are okay.
+
+In general, it is preferable to use unmanaged types as components. They are blittable and therefore can be saved in very efficient manner.  
+But it doesn't really matter when using ECS without rollbacks.
 
 ## Rollbacks for managed components
 
-When you want to use rollbacks, it is very different story for managed components. By default, they are saved byte-by-byte, as any unmanaged type. But this means that we copy all the managed references, not the data that these references point to. So, the component data isn't going to be saved and rollbacked properly.
+When you want to use rollbacks, it is very different story for managed components. By default, they are saved byte-by-byte, as any unmanaged type. But this means that we copy all the managed references, not the data that these references point to. So, the component data will not be saved and the rollbacks will not be performed.
 
-To overcome this, we need to move from blitting to some custom saving. `Massive` provides `IManamged<T>` interface for this job.
+To use rollbacks with managed types, `Massive` provides `IManamged<T>` interface, that allow customize saving of component:
+
+```cs
+public struct Inventory : IManaged<Inventory>
+{
+	public List<int> Items;
+
+	public void CopyTo(ref Inventory other)
+	{
+		other.Items = new List<int>(Items);
+	}
+}
+```
+
+Thus, we define a method that will be used to perform component copy.  
+In this example, a new list is allocated for each copy, which is not very good, so we can cache it:
+
+```cs
+public void CopyTo(ref Inventory other)
+{
+	other.Items ??= new List<int>();
+	other.Items.Clear();
+	other.Items.AddRange(Items);
+}
+```
+
+And thats basically it.
