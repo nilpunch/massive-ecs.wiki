@@ -1,5 +1,3 @@
-# Managed components
-
 In `Massive`, any type can be used as a component. Even classes will do. But there are some differences in their rollbacks.
 
 ## Managed and unmanaged types
@@ -34,7 +32,7 @@ public struct Inventory : IManaged<Inventory>
 }
 ```
 
-we define the method that will be used to perform component copying.  
+We define the method that will be used to perform component copying.  
 In this example, a new list is allocated for each copy, which is not very good, so we can cache it:
 
 ```cs
