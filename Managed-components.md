@@ -43,5 +43,3 @@ public void CopyTo(ref Inventory other)
 	other.Items.AddRange(Items);
 }
 ```
-
-And thats basically it.
