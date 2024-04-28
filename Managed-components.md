@@ -10,7 +10,7 @@ A type is an unmanaged type if it's any of the following types:
 - A [tuple](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-tuples) whose members are all of an unmanaged type
 - Any user-defined [struct](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct) type that contains fields of unmanaged types only
 
-In `Massive`, you can use any type as component. Even classes are okay.
+In `Massive`, any type can be used as a component. Even classes will do.
 
 In general, it is preferable to use unmanaged types as components. They are blittable and therefore can be saved in very efficient manner.  
 But it doesn't really matter when using ECS without rollbacks. All types of components work just fine.
