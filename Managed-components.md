@@ -1,4 +1,8 @@
-# Managed and unmanaged types
+# Managed components
+
+In `Massive`, any type can be used as a component. Even classes will do. But there are some differences in their rollbacks.
+
+## Managed and unmanaged types
 
 In C#, there is two main category of types: managed and [unmanaged](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/unmanaged-types).
 
@@ -10,13 +14,11 @@ A type is an unmanaged type if it's any of the following types:
 - A [tuple](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-tuples) whose members are all of an unmanaged type
 - Any user-defined [struct](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct) type that contains fields of unmanaged types only
 
-In `Massive`, any type can be used as a component. Even classes will do.
-
-As a rule of thumb, use unmanaged types as components whenever possible. They are blittable and therefore can be saved in very efficient manner.
+Prefer to use unmanaged types as components whenever possible. They are blittable and therefore can be saved in very simple and efficient manner, what can not be said about managed components.
 
 ## Rollbacks for managed components
 
-When you want to use rollbacks with managed components, there is a problem. By default, they are saved byte-by-byte, as any unmanaged type. But this means that we copy all the managed references, not the data that these references point to. So, the component data will not be saved and the rollbacks will not work correctly.
+By default, managed components are copied bitwise, just like any blittable type. But this means that we copy all the managed references, not the data that these references point to. So, the components data will not be saved and the rollbacks will not work properly.
 
 To use rollbacks with managed types, `Massive` provides `IManaged<T>` interface, that allow you to customize saving of the component:
 
