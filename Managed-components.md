@@ -33,7 +33,7 @@ public struct Inventory : IManaged<Inventory>
 }
 ```
 
-Thus, we define a method that will be used to perform component copy.  
+we define the method that will be used to perform component copying.  
 In this example, a new list is allocated for each copy, which is not very good, so we can cache it:
 
 ```cs
