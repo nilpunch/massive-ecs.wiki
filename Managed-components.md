@@ -46,6 +46,6 @@ public void CopyTo(ref Inventory other)
 
 ---
 
-If you want to use some built-in managed types as rollback components, such as `string`, `List<T>`, `Type` etc. I whould rather suggest you create a wrapper that implements `IManaged<T>` and name it according to your use case of this component.
+If you want to use some built-in managed types as rollback components, such as `string`, `List<T>`, `Type` etc. I would rather suggest you create a wrapper component that implements `IManaged<T>` and name it according to your use case of this component.
 
 Currently I have no plans to add individual customization features to the registry sets. But this is a subject for revision in the future.
