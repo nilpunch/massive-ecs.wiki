@@ -1,3 +1,5 @@
+# Overview
+
 The ECS is designed as a set of containers that are used as needed, just like a `List` or any other container. It doesn't attempt in any way to take over on the user codebase, nor to control its main loop or process scheduling.
 
 The core class can be instantiated like this:
