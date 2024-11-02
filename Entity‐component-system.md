@@ -43,3 +43,14 @@ Or, you can create an entity directly in the first place:
 ```cs
 Entity entity = registry.CreateEntity();
 ```
+
+Components are assigned to or removed from entities at any time.
+The `Assign<T>` method can initialize and assign the given component to an entity:
+
+```cs
+registry.Assign<Position>(entity);
+
+// ...
+
+registry.Assign(entity, new Position());
+```
