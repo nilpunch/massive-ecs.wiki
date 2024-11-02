@@ -24,9 +24,22 @@ A `Registry` stores and manages entities and components.
 Here is how to construct and to destroy entities:
 
 ```cs
-// Constructs a naked entity with no components and returns its identifier
-var entity = registry.Create();
+// Creates a new entity with no components and returns its ID
+int entityId = registry.Create();
 
 // Destroys an entity and all its components
-registry.Destroy(entity);
+registry.Destroy(entityId);
+```
+
+The ID itself doesn’t uniquely identify the entity but is associated with one.
+Here’s how to get the associated Entity identifier:
+
+```cs
+Entity entity = registry.GetEntity(entityId);
+```
+
+Or, you can create an entity directly in the first place:
+
+```cs
+Entity entity = registry.CreateEntity();
 ```
