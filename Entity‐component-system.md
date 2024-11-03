@@ -34,7 +34,7 @@ registry.Destroy(entityId);
 ```
 
 The ID itself doesn’t uniquely identify the entity but is associated with one.
-Here’s how to get the associated Entity identifier:
+Here’s how to get the associated `Entity` identifier:
 
 ```cs
 Entity entity = registry.GetEntity(entityId);
