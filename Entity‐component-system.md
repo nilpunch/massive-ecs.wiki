@@ -1,4 +1,4 @@
-# Overview
+# Intro
 
 The ECS is designed as a set of containers that are used as needed, just like a `List` or any other container. It doesn't attempt in any way to take over on the user codebase, nor to control its main loop or process scheduling.
 
@@ -46,13 +46,58 @@ Or, you can create an entity directly in the first place:
 Entity entity = registry.CreateEntity();
 ```
 
-Components are assigned to or removed from entities at any time.
-The `Assign<T>` method can initialize and assign the given component to an entity:
+To check if an entity is alive, use `IsAlive` method:
 
 ```cs
-registry.Assign<Position>(entity);
+bool isAlive = registry.IsAlive(entity);
+```
+
+**Note:** Almost every method in `Registry` accepts either an `Entity` or an entity ID.
+
+---
+
+Components are assigned to or removed from entities at any time.  
+The `Assign` method assign the given component to an entity:
+
+```cs
+registry.Assign(entity, new Position());
+
+// Equivalent to:
+
+registry.Assign<Position>(entity); // Assigns without initializing data
+registry.Get<Position>(entity) = new Position();
+```
+
+Alternatively, you can work directly with data sets:
+
+```cs
+var positions = registry.DataSet<Position>();
+positions.Assign(entityId, new Position());
 
 // ...
 
-registry.Assign(entity, new Position());
+positions.Assign(entityId); // Assigns without initializing data
+positions.Get(entityId) = new Position();
 ```
+
+To check if an entity has a component, use `IsAssigned` method:
+
+```cs
+bool isAssigned = registry.IsAssigned<Position>(entity);
+
+// ...
+
+bool isAssigned = positions.IsAssigned(entityId);
+```
+
+To remove a component from an entity, use `Unassign` method:
+
+```cs
+registry.Unassign<Position>(entity);
+
+// ...
+
+positions.Unassign(entityId);
+```
+
+**Note:** When using an `Entity`, all methods verify that this specific entity (with its current generation) is alive. However, when using just an entity ID, operations will be performed on any entity with that ID, regardless of generation.
