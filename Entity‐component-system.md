@@ -8,14 +8,12 @@ The core class can be instantiated like this:
 var registry = new Registry();
 ```
 
-It isn't necessary to announce the existence of a component type. When the time comes, just use it and that's all.
-
 ## ECS Structure
 
 The `Entity` type implements the concept of entity identifier. An entity (the E of an ECS) consists of an index and a generation. The index is used to retrieve data, while the generation ensures uniqueness when an index is reused.  
 Interestingly, no data structure in the library actually requires the generation for functionality. All operations work exclusively with indices.
 
-Components (the C of an ECS) are of any type, without any constraints. No need to register them nor their types.
+Components (the C of an ECS) are of any type, without any constraints. No need to register them nor their types. When the time comes, just use it and that's all.
 
 Systems (the S of an ECS) are lambdas, enumerators, struct actions and so on. It's not required to announce them in any case and have no requirements.
 
