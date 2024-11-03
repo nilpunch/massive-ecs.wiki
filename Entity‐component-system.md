@@ -40,7 +40,7 @@ Here’s how to get the associated Entity identifier:
 Entity entity = registry.GetEntity(entityId);
 ```
 
-Or, you can create an entity directly in the first place:
+Or, you can just create an `Entity` in the first place:
 
 ```cs
 Entity entity = registry.CreateEntity();
@@ -52,9 +52,9 @@ To check if an entity is alive, use `IsAlive` method:
 bool isAlive = registry.IsAlive(entity);
 ```
 
-**Note:** Almost every method in `Registry` accepts either an `Entity` or an entity ID.
+Note: Almost every method in `Registry` works with either an `Entity` or an entity ID.
 
----
+--
 
 Components are assigned to or removed from entities at any time.  
 The `Assign` method assign the given component to an entity:
@@ -100,4 +100,4 @@ registry.Unassign<Position>(entity);
 positions.Unassign(entityId);
 ```
 
-**Note:** When using an `Entity`, all methods verify that this specific entity (with its current generation) is alive. However, when using just an entity ID, operations will be performed on any entity with that ID, regardless of generation.
+**Note:** When using an `Entity`, all methods in `Registry` verify that this specific entity with its current generation is alive. However, when using just an entity ID, operations will be performed on any entity with that ID, regardless of generation.
