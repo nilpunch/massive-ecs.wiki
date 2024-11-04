@@ -65,7 +65,7 @@ registry.Assign<Position>(entity); // Assigns without initializing data
 registry.Get<Position>(entity) = new Position();
 ```
 
-Alternatively, you can work directly with data sets:
+Alternatively, you can work directly with components via the `DataSet` method:
 
 ```cs
 var positions = registry.DataSet<Position>();
