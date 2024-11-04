@@ -55,7 +55,7 @@ bool isAlive = registry.IsAlive(entity);
 # Components
 
 Components are assigned to or removed from entities at any time.  
-The `Assign` method assign the given component to an entity:
+The `Assign` method assign a given component to an entity:
 
 ```cs
 registry.Assign(entity, new Position());
@@ -78,7 +78,7 @@ To check if an entity has a component, use `IsAssigned` method:
 ```cs
 bool isAssigned = registry.IsAssigned<Position>(entity);
 
-// Using sets:
+// Using data sets:
 bool isAssigned = positions.IsAssigned(entityId);
 ```
 
@@ -87,7 +87,7 @@ To remove a component from an entity, use `Unassign` method:
 ```cs
 registry.Unassign<Position>(entity);
 
-// Using sets:
+// Using data sets:
 positions.Unassign(entityId);
 ```
 
@@ -97,7 +97,7 @@ The `Clear` method works similarly and is used to either:
   ```cs
   registry.Clear<Position>();
   
-  // Using sets:
+  // Using data sets:
   positions.Clear();
   ```
 - Or destroy all entities in a registry at once:  
