@@ -31,7 +31,7 @@ int entityId = registry.Create();
 registry.Destroy(entityId);
 ```
 
-The ID itself doesn’t uniquely identify the entity but is associated with one.
+The ID itself doesn’t uniquely identify an entity but is temporarily associated with one.
 Here’s how to get the associated `Entity` identifier:
 
 ```cs
@@ -61,7 +61,6 @@ The `Assign` method assign the given component to an entity:
 registry.Assign(entity, new Position());
 
 // Equivalent to:
-
 registry.Assign<Position>(entity); // Assigns without initializing data
 registry.Get<Position>(entity) = new Position();
 ```
@@ -79,8 +78,7 @@ To check if an entity has a component, use `IsAssigned` method:
 ```cs
 bool isAssigned = registry.IsAssigned<Position>(entity);
 
-// ...
-
+// Using sets:
 bool isAssigned = positions.IsAssigned(entityId);
 ```
 
@@ -89,8 +87,7 @@ To remove a component from an entity, use `Unassign` method:
 ```cs
 registry.Unassign<Position>(entity);
 
-// ...
-
+// Using sets:
 positions.Unassign(entityId);
 ```
 
@@ -99,9 +96,8 @@ The `Clear` method works similarly and is used to either:
 - Unassign all instances of the given component from the entities that own them:  
   ```cs
   registry.Clear<Position>();
-
-  // ...
-
+  
+  // Using sets:
   positions.Clear();
   ```
 - Or destroy all entities in a registry at once:  
