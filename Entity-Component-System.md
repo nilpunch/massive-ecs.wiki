@@ -105,6 +105,16 @@ The `Clear` method works similarly and is used to either:
   registry.Clear();
   ```
 
+## Empty type optimization
+
+Empty type is such a type that has no fields. Mostly used as some sort of _tags_.
+
+`Massive` handles these types in a special way, optimizing both in terms of performance and memory usage. However, this also has consequences that are worth mentioning.
+
+When an empty type is detected, it is provided with a `SparseSet` by default. The only difference from `DataSet` is that it does not contain component data. Therefore, only the entity IDs to which this component is assigned are made available. There doesn't exist a way to `Get` the data of empty types, because there is none. Views will also throw if you try to retrieve instances using `ForEach` methods.
+
+On the other hand, less memory is used, mainly because there doesn't exist any instance of the component, no matter how many entities it is assigned to.
+
 ## Use Components as Object Pools
 
 When working with managed types, reducing GC allocations is often a priority.
