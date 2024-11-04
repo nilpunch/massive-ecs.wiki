@@ -107,13 +107,18 @@ The `Clear` method works similarly and is used to either:
 
 ## Empty type optimization
 
-Empty type is such a type that has no fields. Mostly used as some sort of _tags_.
+Empty type is such a type that has no fields, commonly known as _tag_.
 
-`Massive` handles these types in a special way, optimizing both in terms of performance and memory usage. However, this also has consequences that are worth mentioning.
+`Massive` handles these types in a special way, optimizing both in terms of performance and memory usage. However, this optimization brings specific behaviors worth noting.
 
-When an empty type is detected, it is provided with a `SparseSet` by default. The only difference from `DataSet` is that it does not contain component data. Therefore, only the entity IDs to which this component is assigned are made available. There doesn't exist a way to `Get` the data of empty types, because there is none. Views will also throw if you try to retrieve instances using `ForEach` methods.
-
+When an empty type is detected, it’s backed by a `SparseSet` instead of a `DataSet`. The key difference is that a `SparseSet` does not store any component data, only the entity IDs to which this component is assigned. So, there doesn't exist a way to `Get` instances of this component. Views will also throw if you try to retrieve their instances using `ForEach(ref T ...)` methods.  
 On the other hand, less memory is used, mainly because there doesn't exist any instance of the component, no matter how many entities it is assigned to.
+
+In practice, `DataSet` is essentially a `SparseSet` with added data storage and `Get` method, making them nearly identical in most use cases.  
+Here are some tips for using empty types:
+- Use `registry.Set<T>()` instead of `registry.DataSet<T>()`.
+- Avoid using `registry.Get<T>()` with empty types.
+- Avoid using empty types as generic arguments in `ForEach(ref T ...)` methods.  
 
 ## Use Components as Object Pools
 
