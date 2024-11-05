@@ -111,6 +111,18 @@ The `Clear` method works similarly and is used to either:
 
 Systems are implemented as a set of `Views` that allow users iterate over entities and components.
 
+What to expect during iterations:
+
+* Creating entities and assigning components is allowed and will never invalidate existing references.
+
+* Destroying entities and unassigning components is also allowed but could invalidate existing references.
+
+* Combining these operations is fine too, but can result in unwanted entries in the current iteration.
+
+* References to stable components are never invalidated, regardless of the operation.
+
+Overall, there are no restrictions, just certain behaviors to keep in mind.
+
 # Storage
 
 Component instances are stored in `DataSet`.  
