@@ -17,9 +17,11 @@ Components (the C of an ECS) are of any type, without any constraints. No need t
 
 Systems (the S of an ECS) are lambdas, enumerators, struct actions and so on. It's not required to announce them in any case and have no requirements.
 
-# Entities
+# Basics
 
 A `Registry` stores and manages entities and components.
+
+## Entities
 
 Here is how to construct and to destroy entities:
 
@@ -52,7 +54,7 @@ bool isAlive = registry.IsAlive(entity);
 
 **Note:** Almost every method in `Registry` works with either an `Entity` or an entity ID. When using an `Entity`, all methods in `Registry` verify that this specific entity with its current generation is alive. However, when using just an entity ID, operations will be performed on any entity with that ID, regardless of generation.
 
-# Components
+## Components
 
 Components are assigned to or removed from entities at any time.  
 The `Assign` method assign a given component to an entity:
@@ -105,15 +107,16 @@ The `Clear` method works similarly and is used to either:
   registry.Clear();
   ```
 
+## Systems (WIP)
+
+Systems are implemented as a set of `Views` that allow users iterate over entities and components.
+
 # Storage
 
-Component instances are stored in `DataSet`.
-
-A `DataSet` is a specialized version of `SparseSet`, containing all instances of a single component type along with the entity IDs to which they're assigned.
-
-Data arrays are paged to maintain pointer stability upon additions, while Sparse and Packed arrays remain unpaged to optimize lookup performance.
-
-All sets rearranges their items in order to keep the internal arrays tightly packed for optimal performance, unless full pointer stability is enabled.
+Component instances are stored in `DataSet`.  
+A `DataSet` is a specialized version of `SparseSet`, containing all instances of a single component type along with the entity IDs to which they're assigned.  
+Data arrays are paged to maintain pointer stability upon additions, while Sparse and Packed arrays remain unpaged to optimize lookup performance.  
+All sets rearranges their items in order to keep the internal arrays tightly packed for optimal performance, unless full stability is enabled.
 
 ## Empty type optimization
 
@@ -135,7 +138,7 @@ This optimization can be disabled by setting `StoreEmptyTypesAsDataSets` to _tru
 var registry = new Registry(new RegistryConfig() { StoreEmptyTypesAsDataSets = true; })
 ```
 
-## Use components as Object Pools
+## Components as Object Pools
 
 When working with managed types, reducing GC allocations is often a priority.
 
