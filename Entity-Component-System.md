@@ -111,7 +111,7 @@ The `Clear` method works similarly and is used to either:
 
 Systems are implemented as a set of `Views` that allow users iterate over entities and components.
 
-What to expect during iterations:
+Note the following during iterations:
 
 * Creating entities and assigning components is allowed and will never invalidate existing references.
 
