@@ -78,7 +78,7 @@ To check if an entity has a component, use `IsAssigned` method:
 ```cs
 bool isAssigned = registry.IsAssigned<Position>(entity);
 
-// Using data sets:
+// Using data set:
 bool isAssigned = positions.IsAssigned(entityId);
 ```
 
@@ -87,7 +87,7 @@ To remove a component from an entity, use `Unassign` method:
 ```cs
 registry.Unassign<Position>(entity);
 
-// Using data sets:
+// Using data set:
 positions.Unassign(entityId);
 ```
 
@@ -97,7 +97,7 @@ The `Clear` method works similarly and is used to either:
   ```cs
   registry.Clear<Position>();
   
-  // Using data sets:
+  // Using data set:
   positions.Clear();
   ```
 - Or destroy all entities in a registry at once:  
@@ -135,7 +135,6 @@ For example, by adding a simple null check:
 
 ```cs
 class Inventory { public List<int> Items = new(); }
-
 // ...
 
 registry.Assign<Inventory>(entity);
