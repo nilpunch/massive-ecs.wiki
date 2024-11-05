@@ -120,6 +120,11 @@ Here are some practical tips for using empty types:
 - Avoid using `registry.Get<T>()` with empty types.
 - Avoid using empty types as generic arguments in `ForEach(ref T ...)` methods.
 
+This optimization can be disabled by setting `StoreEmptyTypesAsDataSets` to _true_ in `RegistryConfig` when creating the `Registry`. In this case, empty types are treated like all other types.
+```cs
+var registry = new Registry(new RegistryConfig() { StoreEmptyTypesAsDataSets = true; })
+```
+
 ## Use Components as Object Pools
 
 When working with managed types, reducing GC allocations is often a priority.
