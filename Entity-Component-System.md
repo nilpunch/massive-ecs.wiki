@@ -33,7 +33,7 @@ int entityId = registry.Create();
 registry.Destroy(entityId);
 ```
 
-The ID itself doesn’t uniquely identify an entity but is temporarily associated with one.
+The ID itself doesn’t uniquely identify an entity but is temporarily associated with one.  
 Here’s how to get the associated `Entity` identifier:
 
 ```cs
