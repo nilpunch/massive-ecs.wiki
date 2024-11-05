@@ -117,7 +117,7 @@ Note the following during iterations:
 
 * Destroying entities and unassigning components is also allowed but could invalidate existing references.
 
-* Combining these operations is also fine, but can result in new matching entries that the user might not anticipate.
+* Combining these operations is also fine, but it can result in matching entries that the user might not anticipate.
 
 * References to stable components are never invalidated, regardless of the operation.
 
