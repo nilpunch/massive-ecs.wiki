@@ -113,7 +113,7 @@ Systems are implemented as a set of `Views` that allow users iterate over entiti
 
 Note the following during iterations:
 
-* The total number of matching entities can only decrease, never increase.
+* The total number of matching entities can decrease but will never increase.
 
 * Creating entities and assigning components is allowed and will never invalidate existing references.
 
