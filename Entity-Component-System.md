@@ -113,13 +113,14 @@ Systems are implemented as a set of `Views` that allow users iterate over entiti
 
 Note the following during iterations:
 
-* The total number of matching entities can decrease but will never increase.
+* Creating entities and assigning components is allowed and will never invalidate existing references.  
+  Will not increase the number of matching entities.
 
-* Creating entities and assigning components is allowed and will never invalidate existing references.
+* Destroying entities and unassigning components is also allowed but could invalidate existing references.  
+  Can decrease the number of matching entities.
 
-* Destroying entities and unassigning components is also allowed but could invalidate existing references.
-
-* Combining these operations is also fine but may introduce new matching entities that the user might not anticipate.
+* Combining these operations is also fine but may introduce matching entities that the user might not anticipate.  
+  Everything else is consistent with the previous points.
 
 * References to stable components are never invalidated, regardless of the operation.
 
