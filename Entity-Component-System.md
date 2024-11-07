@@ -111,13 +111,22 @@ The `Clear` method works similarly and is used to either:
 
 Systems are implemented as a set of `Views` that allow users iterate over entities and components.
 
-Currently there are a few limitations::
+Note the following during iterations:
 
-* Creating entities and components is allowed during iterations in most cases and it never invalidates already existing references.
+* Creating entities and assigning components is allowed and will never invalidate existing references.  
+  May or may not cause the involved entities to appear in the current iteration.
 
-* Deleting the current entity or removing its components is allowed during iterations but it could invalidate references. For all the other entities, destroying them or removing their iterated components isn't allowed and can result in undefined behavior.
+* Destroying entities and unassigning components is also allowed but could invalidate existing references.  
+  Can decrease the number of matching entities.
 
-* When stability is enabled for the type leading the iteration, adding instances of the same type may or may not cause the entity involved to be returned. Destroying entities and components is always allowed instead, even if not currently iterated, without the risk of invalidating any references.
+* Using these operations in separate iterations guarantees that each matching entity will appear only once.
+
+* Combining these operations is also fine but may introduce matching entities that the user might not anticipate.  
+  Everything else is consistent with the previous points.
+
+* References to stable components are never invalidated, regardless of the operation.
+
+Overall, there are no restrictions, just certain behaviors to keep in mind.
 
 # Storage
 
