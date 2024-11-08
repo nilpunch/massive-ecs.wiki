@@ -223,18 +223,19 @@ The library includes several built-in extension methods to simplify some common 
 * Fetching the first matching entity:
   ```cs
   // Returns first matching entity or Entity.Dead if none
-  var firstId = registry.View().Include<Character>().FirstEntity();
+  var first = registry.View().Include<Player>().FirstEntity();
+
+  // Returns first matching entity ID or Constants.InvalidId if none
+  var firstId = registry.View().Include<Player>().First();
   ```
 
-### What is allowed
-
-Note the following during iterations:
+### What is allowed during iterations
 
 * Creating entities and assigning components is allowed and will never invalidate existing references.  
-  May or may not cause the involved entities to appear in the current iteration.
+  May or may not cause the involved entities to appear in the current iteration, if the component leading the iteration packed with holes.
 
 * Destroying entities and unassigning components is also allowed but could invalidate existing references.  
-  Can decrease the number of matching entities.
+  Can decrease the number of matching entities in the current iteration.
 
 * Using these operations in separate iterations guarantees that each matching entity will appear only once.
 
