@@ -148,7 +148,7 @@ registry.View().ForEach((int entityId, ref Position position, ref Velocity veloc
 #### Filters
 
 Filters allow you to refine which entities are iterated in a `View` by specifying included and excluded components.  
-You can use generic API to create and cache filters automatically, or you can manage them manually.
+You can use generic API to automatically create and cache filters, or you can manage them manually.
 
 Cached filter:
 
