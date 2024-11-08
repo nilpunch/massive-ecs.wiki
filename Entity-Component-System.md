@@ -204,8 +204,8 @@ registry.View().Exclude<Renderer>().ForEach((int entityId, ref Position position
 });
 ```
 
-#### Built-In Extensions
-The library includes several built-in extension methods to simplify some common operations with views:
+#### Extensions
+The library includes several built-in extension methods to simplify some common operations with entities:
 
 * Counting matching entities:
   ```cs
@@ -231,8 +231,10 @@ The library includes several built-in extension methods to simplify some common 
 
 ### What is allowed during iterations
 
+Remember, you’re working directly with live entities and components without deferred commands or shadow copies, so there are naturally some quirks to be aware of:
+
 * Creating entities and assigning components is allowed and will never invalidate existing references.  
-  May or may not cause the involved entities to appear in the current iteration, if the component leading the iteration packed with holes.
+  May or may not cause the involved entities to appear in the current iteration, when the iteration leader has holes in it.
 
 * Destroying entities and unassigning components is also allowed but could invalidate existing references.  
   Can decrease the number of matching entities in the current iteration.
@@ -242,9 +244,11 @@ The library includes several built-in extension methods to simplify some common 
 * Combining these operations is also fine but may introduce matching entities that the user might not anticipate.  
   Everything else is consistent with the previous points.
 
-* References to stable components are never invalidated, regardless of the operation.
+* References to stable components are never invalidated, regardless of the operation (except for compacting).
 
-Overall, there are no actual restrictions, just certain behaviors to keep in mind.
+* Compacting and clearing components is allowed and most likely invalidate existing references, even to stable components.
+
+Overall, there are no any restrictions, just certain behaviors to keep in mind.
 
 # Storage
 
