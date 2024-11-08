@@ -107,52 +107,126 @@ The `Clear` method works similarly and is used to either:
   registry.Clear();
   ```
 
-## Systems (WIP)
+## Systems
 
 Systems are implemented as a set of tools that allow users iterate over entities and components.
 
-### Views and Filters
+### Views
 
-Views are a non-intrusive tool for working with entities and components without affecting other functionalities or increasing memory consumption.
+Views are a non-intrusive tool for working with entities and components without affecting other functionalities or increasing memory consumption.  
+They are super lightweight, so you can just create a new one every time you want to use them.
 
-It all starts with creating a basic `View`:
+This is how to create a basic view:
 
 ```cs
 var view = registry.View();
+```
 
-// Iterate over all entities in the registry
-view.ForEach(entityId =>
-{
-});
+You can then iterate through entities in a few ways:
 
-// Another way to iterate over all entities in the registry
+```cs
+// Using a foreach to iterate over all entities
 foreach (var entityId in view)
 {
 }
 
-// Iterate entities that have at least all the given components
+// Using ForEach with lambda
+view.ForEach(entityId =>
+{
+});
+```
+
+To iterate entities with its components, you can use `ForEach` with extended parameters:
+
+```cs
+// Iterates only entities with at least Position and Velocity components
 registry.View().ForEach((int entityId, ref Position position, ref Velocity velocity) =>
 {
 });
 ```
 
-Filtering entities by components is also supported:
+#### Filters
+
+Filters allow you to refine which entities are iterated in a `View` by specifying included and excluded components.  
+You can use generic API to create and cache filters automatically, or you can manage them manually.
+
+Cached filter:
 
 ```cs
 var filter = registry.Filter<Include<Position, Velocity>, Exclude<Renderer>>();
+```
 
+Manual filter:
+
+```cs
+var include = new SparseSet[]
+{
+    registry.Set<Position>(),
+    registry.Set<Velocity>()
+};
+var exclude = new SparseSet[]
+{
+    registry.Set<Renderer>()
+};
+var filter = new Filter(include, exclude);
+
+```
+
+After defining a filter, you can apply it to a view:
+
+```cs
 var view = registry.View().Filter(filter);
 
-// Iterate entities based on the filter
+// Iterate entities matching the filter
 foreach (var entityId in view)
 {
 }
+```
 
-// Iterate entities that have at least all the given components and comply with the filter
+Or you can combine a filter with a view on-the-fly:
+```cs
+// Full filter
+registry.View().Filter<Include<Position, Velocity>, Exclude<Renderer>>(filter);
+
+// Include filter
+registry.View().Include<Position, Velocity>(filter);
+
+// Exclude filter
+registry.View().Exclude<Position, Velocity>(filter);
+```
+
+You can further filter entities using `ForEach` with extended parameters:
+
+```cs
+// Iterate entities that have at least Position and Velocity and without Renderer
 registry.View().Exclude<Renderer>().ForEach((int entityId, ref Position position, ref Velocity velocity) =>
 {
 });
 ```
+
+#### Built-In Extensions
+The library includes several built-in extension methods to simplify some common operations with views:
+
+* Counting matching entities:
+  ```cs
+  registry.View().Include<Position>().Count();
+  ```
+* Destroying matching entities:
+  ```cs
+  registry.View().Exclude<Velocity>().Destroy();
+  ```
+* Filling a collection with matching entities:
+  ```cs
+  var entities = new List<Entity>();
+  registry.View().Fill(entities);
+  ```
+* Fetching the first matching entity:
+  ```cs
+  // Returns first matching entity or Entity.Dead if none
+  var firstId = registry.View().Include<Character>().FirstEntity();
+  ```
+
+### What is allowed
 
 Note the following during iterations:
 
@@ -169,7 +243,7 @@ Note the following during iterations:
 
 * References to stable components are never invalidated, regardless of the operation.
 
-Overall, there are no restrictions, just certain behaviors to keep in mind.
+Overall, there are no actual restrictions, just certain behaviors to keep in mind.
 
 # Storage
 
