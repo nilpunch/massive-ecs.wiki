@@ -109,7 +109,54 @@ The `Clear` method works similarly and is used to either:
 
 ## Systems (WIP)
 
-Systems are implemented as a set of `Views` that allow users iterate over entities and components.
+Systems are implemented as a set of tools that allow users iterate over entities and components.
+
+### Views and Filters
+
+Views are a non-intrusive tool for working with entities and components without affecting other functionalities or increasing memory consumption.
+
+It all starts with creating a basic `View`:
+
+```cs
+var view = registry.View();
+
+// Iterate over all entities in the registry
+view.ForEach(entityId =>
+{
+});
+
+// Another way to iterate over all entities in the registry
+foreach (var entityId in view)
+{
+}
+
+// Iterate entities that have at least all the given components
+registry.View().ForEach((int entityId, ref Position position, ref Velocity velocity) =>
+{
+});
+```
+
+Filtering entities by components is also supported:
+
+```cs
+var view = registry.View().Filter<Include<Position, Velocity>, Exclude<Renderer>>();
+
+// Iterate entities based on the filter
+foreach (var entityId in view)
+{
+}
+
+// Iterate entities that have at least all the given components and comply with the filter
+registry.View().Exclude<Renderer>().ForEach((int entityId, ref Position position, ref Velocity velocity) =>
+{
+});
+```
+
+There is nothing as fast as a view over a single component. It's just walk through packed (actually paged) arrays of elements and return them directly:
+
+```cs
+registry.View().ForEach((int entityId, ref Position position) => { });
+```cs
 
 Note the following during iterations:
 
