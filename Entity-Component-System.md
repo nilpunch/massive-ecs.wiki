@@ -139,7 +139,9 @@ registry.View().ForEach((int entityId, ref Position position, ref Velocity veloc
 Filtering entities by components is also supported:
 
 ```cs
-var view = registry.View().Filter<Include<Position, Velocity>, Exclude<Renderer>>();
+var filter = registry.Filter<Include<Position, Velocity>, Exclude<Renderer>>();
+
+var view = registry.View().Filter(filter);
 
 // Iterate entities based on the filter
 foreach (var entityId in view)
@@ -151,12 +153,6 @@ registry.View().Exclude<Renderer>().ForEach((int entityId, ref Position position
 {
 });
 ```
-
-There is nothing as fast as a view over a single component. It's just walk through packed (actually paged) arrays of elements and return them directly:
-
-```cs
-registry.View().ForEach((int entityId, ref Position position) => { });
-```cs
 
 Note the following during iterations:
 
