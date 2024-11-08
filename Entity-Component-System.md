@@ -15,7 +15,7 @@ Interestingly, no data structure in the library actually requires the generation
 
 Components (the C of an ECS) are of any type, without any constraints. No need to register them nor their types. When the time comes, just use it and that's all.
 
-Systems (the S of an ECS) are lambdas, enumerators, struct actions and so on. It's not required to announce them in any case and have no requirements.
+Systems (the S of an ECS) are anything that operate on entities and their components. It's not required to announce them in any case and have no requirements.
 
 # Basics
 
@@ -114,9 +114,9 @@ Systems are implemented as a set of tools that allow users iterate over entities
 ### Views
 
 Views are a non-intrusive tool for working with entities and components without affecting other functionalities or increasing memory consumption.  
-They are super lightweight, so you can just create a new one every time you want to use them.
+They are extremely cheap, so you can create a new one whenever you need it.
 
-This is how to create a basic view:
+This is how to create a view:
 
 ```cs
 var view = registry.View();
