@@ -229,7 +229,7 @@ The library includes several built-in extension methods to simplify some common 
   var firstId = registry.View().Include<Player>().First();
   ```
 
-### What is allowed during iterations
+#### What is allowed during iterations
 
 Remember, you’re working directly with live entities and components without deferred commands or shadow copies, so there are naturally some quirks to be aware of:
 
