@@ -130,13 +130,13 @@ foreach (var entityId in view)
 {
 }
 
-// Using ForEach with lambda
+// Using ForEach method
 view.ForEach(entityId =>
 {
 });
 ```
 
-To iterate entities with its components, you can use `ForEach` with extended parameters:
+To iterate entities and components, you can use `ForEach` with extended parameters:
 
 ```cs
 // Iterates only entities with at least Position and Velocity components
@@ -148,15 +148,15 @@ registry.View().ForEach((int entityId, ref Position position, ref Velocity veloc
 #### Filters
 
 Filters allow you to refine which entities are iterated in a `View` by specifying included and excluded components.  
-You can use generic API to automatically create and cache filters, or you can manage them manually.
+They are also cheap and non-intrusive, but you may want to cache them to remove allocations.
 
-Cached filter:
+Here is a generic API to automatically create and cache filters:
 
 ```cs
 var filter = registry.Filter<Include<Position, Velocity>, Exclude<Renderer>>();
 ```
 
-Manual filter:
+Or you can manage them manually:
 
 ```cs
 var include = new SparseSet[]
@@ -169,7 +169,6 @@ var exclude = new SparseSet[]
     registry.Set<Renderer>()
 };
 var filter = new Filter(include, exclude);
-
 ```
 
 After defining a filter, you can apply it to a view:
@@ -186,13 +185,13 @@ foreach (var entityId in view)
 Or you can combine a filter with a view on-the-fly:
 ```cs
 // Full filter
-registry.View().Filter<Include<Position, Velocity>, Exclude<Renderer>>(filter);
+registry.View().Filter<Include<Position, Velocity>, Exclude<Renderer>>();
 
 // Include filter
-registry.View().Include<Position, Velocity>(filter);
+registry.View().Include<Position, Velocity>();
 
 // Exclude filter
-registry.View().Exclude<Position, Velocity>(filter);
+registry.View().Exclude<Renderer>();
 ```
 
 You can further filter entities using `ForEach` with extended parameters:
