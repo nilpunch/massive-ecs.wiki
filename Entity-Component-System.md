@@ -161,12 +161,12 @@ Or you can manage them manually:
 ```cs
 var include = new SparseSet[]
 {
-    registry.Set<Position>(),
-    registry.Set<Velocity>()
+	registry.Set<Position>(),
+	registry.Set<Velocity>()
 };
 var exclude = new SparseSet[]
 {
-    registry.Set<Renderer>()
+	registry.Set<Renderer>()
 };
 var filter = new Filter(include, exclude);
 ```
@@ -232,22 +232,79 @@ The library includes several built-in extension methods to simplify some common 
 
 Remember, you’re working directly with live entities and components without deferred commands or shadow copies, so there are naturally some quirks to be aware of:
 
-* Creating entities and assigning components is allowed and will never invalidate existing references.  
-  May or may not cause the involved entities to appear in the current iteration, when the iteration leader has holes in it.
+* Creating many entities and assigning components is allowed and will never invalidate existing references.  
+  May or may not cause the involved entities to appear in the current iteration.  
+  ```cs
+  view.ForEach((ref Position position, ref Velocity velocity) =>
+  {
+  	for (int i = 0; i < 1000; ++i)
+  	{
+  		var entityId = registry.Create();
+  		registry.Assign<Position>(entityId);
+  		registry.Assign<Velocity>(entityId);
+  	}
+  });
+  ```
+* Destroying many entities and unassigning components is also allowed but could invalidate existing references.  
+  Can decrease the number of matching entities in the current iteration.  
+  ```cs
+  view.ForEach((int entityId, ref Position position) =>
+  {
+  	view.ForEach((int otherEntityId, ref Position otherPosition, ref Renderer otherRenderer) =>
+  	{
+  		registry.Destroy(otherEntityId);
+  	}
 
-* Destroying entities and unassigning components is also allowed but could invalidate existing references.  
-  Can decrease the number of matching entities in the current iteration.
+  	// Even if current entity may still be alive, its Position reference could be invalid.
+  	// But we can revalidate it to safely continue using it in the current iteration cycle.
+  	if (registry.IsAlive(entityId))
+  	{
+  		position = ref registry.Get<Position>(entityId);
+  	}
+  });
+  ```
+* Using these operations in separate iterations **guarantees** that each matching entity will appear only once.
+  ```cs
+  view.ForEach((int entityId, ref Position position) =>
+  {
+  	registry.Assign<Velocity>(entityId);
+  });
 
-* Using these operations in separate iterations guarantees that each matching entity will appear only once.
+  view.ForEach((ref Position position, ref Velocity velocity) =>
+  {
+  	registry.Unassign<Position>(entityId);
+  });
+  ```
+* Combining these operations is also fine but may introduce matching entities that the user might not anticipate.
+  ```cs
+  view.ForEach((ref Position position) =>
+  {
+  	view.ForEach((int entityId, ref Position position, ref Velocity velocity) =>
+  	{
+  		registry.Unassign<Position>(entityId);
+  	}
 
-* Combining these operations is also fine but may introduce matching entities that the user might not anticipate.  
-  Everything else is consistent with the previous points.
-
+  	for (int i = 0; i < 1000; ++i)
+  	{
+  		var entityId = registry.Create();
+  		registry.Assign<Position>(entityId);
+  		// Created entity can appear in current iteration
+  	}
+  });
+  ```
 * References to stable components are never invalidated, regardless of the operation (except for compacting).
 
 * Compacting and clearing components is allowed and most likely invalidate existing references, even to stable components.
 
 Overall, there are no any restrictions, just certain behaviors to keep in mind.
+
+#### Absolute stability
+
+When creating a view, you can pass `Packing` option as argument:
+
+```cs
+registry.View(Packing.)
+```
 
 # Storage
 
