@@ -233,7 +233,7 @@ The library includes several built-in extension methods to simplify some common 
 Remember, you’re working directly with live entities and components without deferred commands or shadow copies, so there are naturally some quirks to be aware of:
 
 * Creating many entities and assigning components is allowed and will never invalidate existing references.  
-  May or may not cause the involved entities to appear in the current iteration.  
+  May or may not cause the involved entities to appear in the current iteration  
   ```cs
   view.ForEach((ref Position position, ref Velocity velocity) =>
   {
