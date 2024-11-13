@@ -296,7 +296,12 @@ Remember, you’re working directly with live entities and components without de
 
 * Compacting and clearing components is allowed and most likely invalidate existing references, even to stable components.
 
-Overall, there are no any restrictions, just certain behaviors to keep in mind.
+Overall, there are no restrictions, just certain behaviors to keep in mind.
+
+You can ensure that new matching entities **never** appear during the current iteration by using a different packing option when creating the view:
+```cs
+var view = registry.View(Packing.WithPersistentHoles);
+```
 
 # Storage
 
