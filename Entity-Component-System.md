@@ -298,14 +298,6 @@ Remember, you’re working directly with live entities and components without de
 
 Overall, there are no any restrictions, just certain behaviors to keep in mind.
 
-#### Absolute stability
-
-When creating a view, you can pass `Packing` option as argument:
-
-```cs
-registry.View(Packing.)
-```
-
 # Storage
 
 Component instances are stored in `DataSet`.  
