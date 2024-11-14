@@ -282,7 +282,8 @@ Remember, you’re working directly with live entities and components without de
   	registry.Unassign<Position>(entityId);
   });
   ```
-* Combining these operations is also fine. Everything else is consistent with the previous points.  
+* Combining these operations is also fine but may introduce matching entities that the user might not anticipate.  
+  Check out [consistent iteration](#consistent-iteration) to mitigate this behavior. Everything else follows the previous points.  
   ```cs
   view.ForEach((ref Position position) =>
   {
@@ -291,9 +292,8 @@ Remember, you’re working directly with live entities and components without de
   		registry.Unassign<Position>(entityId);
   	}
 
-  	for (int i = 0; i < 1000; ++i)
+  	view.ForEach((int entityId, ref Velocity velocity) =>
   	{
-  		var entityId = registry.Create();
   		registry.Assign<Position>(entityId);
   	}
   });
