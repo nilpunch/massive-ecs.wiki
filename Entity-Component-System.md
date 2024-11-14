@@ -341,24 +341,3 @@ This optimization can be disabled by setting `StoreEmptyTypesAsDataSets` to _tru
 ```cs
 var registry = new Registry(new RegistryConfig() { StoreEmptyTypesAsDataSets = true; })
 ```
-
-## Components as Object Pools
-
-When working with managed types, reducing GC allocations is often a priority.
-
-Fortunately, data sets do not automatically reset memory when entities are assigned or unassigned, allowing us to reuse existing instances.
-
-For example, by adding a simple null check:
-
-```cs
-class Inventory { public List<int> Items = new(); }
-// ...
-
-registry.Assign<Inventory>(entity);
-
-ref var inventory = registry.Get<Inventory>(entity);
-inventory ??= new Inventory();
-inventory.Items.Clear();
-
-// Inventory is properly reused and ready
-```
