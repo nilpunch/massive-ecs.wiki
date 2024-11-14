@@ -258,7 +258,7 @@ Remember, you’re working directly with live entities and components without de
   	view.ForEach((int otherEntityId, ref Position otherPosition, ref Renderer otherRenderer) =>
   	{
   		registry.Destroy(otherEntityId);
-  	}
+  	});
 
   	// Even if current entity may still be alive, its Position reference could be invalid.
   	// But we can revalidate it to safely continue using it in the current iteration cycle
@@ -290,12 +290,12 @@ Remember, you’re working directly with live entities and components without de
   	view.ForEach((int entityId, ref Position position, ref Velocity velocity) =>
   	{
   		registry.Unassign<Position>(entityId);
-  	}
+  	});
 
   	view.ForEach((int entityId, ref Velocity velocity) =>
   	{
   		registry.Assign<Position>(entityId);
-  	}
+  	});
   });
   ```
 * References to stable components are never invalidated, regardless of the operation (except for compacting).
