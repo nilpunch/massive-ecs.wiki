@@ -233,7 +233,7 @@ The library includes several built-in extension methods to simplify some common 
 Remember, you’re working directly with live entities and components without deferred commands or shadow copies, so there are naturally some quirks to be aware of:
 
 * Creating many entities and assigning components is allowed and will never invalidate existing references.  
-  May or may not cause the involved entities to appear in the current iteration  
+  May or may not cause the involved entities to appear in the current iteration.  
   ```cs
   view.ForEach((ref Position position, ref Velocity velocity) =>
   {
@@ -243,6 +243,10 @@ Remember, you’re working directly with live entities and components without de
   		registry.Assign<Position>(entityId);
   		registry.Assign<Velocity>(entityId);
   	}
+
+  	// References to current entity components still actual
+  	position.X += velocity.X * deltaTime;
+  	position.Y += velocity.Y * deltaTime;
   });
   ```
 * Destroying many entities and unassigning components is also allowed but could invalidate existing references.  
@@ -256,26 +260,28 @@ Remember, you’re working directly with live entities and components without de
   	}
 
   	// Even if current entity may still be alive, its Position reference could be invalid.
-  	// But we can revalidate it to safely continue using it in the current iteration cycle.
+  	// But we can revalidate it to safely continue using it in the current iteration cycle
   	if (registry.IsAlive(entityId))
   	{
   		position = ref registry.Get<Position>(entityId);
   	}
   });
   ```
-* Using these operations in separate iterations **guarantees** that each matching entity will appear only once.
+* Using these operations in separate iterations **guarantees** that each matching entity will appear only once.  
   ```cs
+  // Create/assign any amount
   view.ForEach((int entityId, ref Position position) =>
   {
   	registry.Assign<Velocity>(entityId);
   });
 
+  // Destroy/unassign any amount
   view.ForEach((ref Position position, ref Velocity velocity) =>
   {
   	registry.Unassign<Position>(entityId);
   });
   ```
-* Combining these operations is also fine but may introduce matching entities that the user might not anticipate.
+* Combining these operations is also fine but may introduce matching entities that the user might not anticipate.  
   ```cs
   view.ForEach((ref Position position) =>
   {
@@ -288,7 +294,6 @@ Remember, you’re working directly with live entities and components without de
   	{
   		var entityId = registry.Create();
   		registry.Assign<Position>(entityId);
-  		// Created entity can appear in current iteration
   	}
   });
   ```
