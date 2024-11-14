@@ -281,7 +281,7 @@ Remember, you’re working directly with live entities and components without de
   	registry.Unassign<Position>(entityId);
   });
   ```
-* Combining these operations is also fine but may introduce matching entities that the user might not anticipate.  
+* Combining these operations is also fine. Everything else is consistent with the previous points.  
   ```cs
   view.ForEach((ref Position position) =>
   {
@@ -303,10 +303,12 @@ Remember, you’re working directly with live entities and components without de
 
 Overall, there are no restrictions, just certain behaviors to keep in mind.
 
-You can ensure that new matching entities **never** appear during the current iteration by using a different packing option when creating the view:
+To ensure that new matching entities **never** appear during the current iteration, use a stricter packing option when creating the view:  
 ```cs
 var view = registry.View(Packing.WithPersistentHoles);
 ```
+
+This option can increase the number of holes in packed arrays, as holes are not automatically filled in this mode. Use it only when absolutely necessary. By default, views use `Packing.WithHoles` when iterating, which balances stability and packing efficiency.
 
 # Storage
 
