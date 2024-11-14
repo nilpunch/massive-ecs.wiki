@@ -145,7 +145,7 @@ registry.View().ForEach((int entityId, ref Position position, ref Velocity veloc
 });
 ```
 
-#### Filters
+### Filters
 
 Filters allow you to refine which entities are iterated in a `View` by specifying included and excluded components.  
 They are also cheap and non-intrusive, but you may want to cache them to remove allocations.
@@ -203,7 +203,7 @@ registry.View().Exclude<Renderer>().ForEach((int entityId, ref Position position
 });
 ```
 
-#### Extensions
+### Extensions
 The library includes several built-in extension methods to simplify some common operations with entities:
 
 * Counting matching entities:
@@ -228,12 +228,13 @@ The library includes several built-in extension methods to simplify some common 
   var firstId = registry.View().Include<Player>().First();
   ```
 
-#### What is allowed during iterations
+### What is allowed during iterations
 
 Remember, you’re working directly with live entities and components without deferred commands or shadow copies, so there are naturally some quirks to be aware of:
 
 * Creating many entities and assigning components is allowed and will never invalidate existing references.  
-  May or may not cause the involved entities to appear in the current iteration.  
+  May or may not cause the involved entities to appear in the current iteration, when leading set has holes.  
+  To prevent new matching entities from appearing, check out [consistent iteration](#consistent-iteration).
   ```cs
   view.ForEach((ref Position position, ref Velocity velocity) =>
   {
@@ -303,10 +304,14 @@ Remember, you’re working directly with live entities and components without de
 
 Overall, there are no restrictions, just certain behaviors to keep in mind.
 
-To ensure that new matching entities **never** appear during the current iteration, use a stricter packing option when creating the view:  
+### Consistent iteration
+
+To prevent new matching entities from appearing during the current iteration, use a stricter packing option when creating the view:  
 ```cs
 var view = registry.View(Packing.WithPersistentHoles);
 ```
+
+With this option, you can only decrease the number of matching entities in the current iteration. Even briefly unassigning and reassigning a component to the same entity will cause it to disappear from the current iteration.
 
 This option can increase the number of holes in packed arrays, as holes are not automatically filled in this mode. Use it only when absolutely necessary. By default, views use `Packing.WithHoles` when iterating, which balances stability and packing efficiency.
 
