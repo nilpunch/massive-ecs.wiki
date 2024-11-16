@@ -313,7 +313,7 @@ var view = registry.View(Packing.WithPersistentHoles);
 
 With this option, you can only decrease the number of matching entities in the current iteration. Even briefly unassigning and reassigning a component to the same entity will cause it to disappear from the current iteration.
 
-This option can increase the number of holes in packed arrays, as holes are not automatically filled in this mode. Use it only when absolutely necessary. By default, views use `Packing.WithHoles` when iterating, which balances stability and packing efficiency.
+This option can increase the number of holes in packed arrays, as holes are not automatically filled in this mode. Use it only when absolutely necessary. By default, views use `Packing.WithHoles` when iterating, which balances predictability and packing efficiency.
 
 # Storage
 
