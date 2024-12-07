@@ -25,10 +25,10 @@ Prefer to use unmanaged types as components whenever possible. They are blittabl
 
 By default, managed components are copied bitwise, just like any blittable type. But this means that we copy all the managed references, not the data that these references point to. So, the components data will not be saved and the rollbacks will not work properly.
 
-To use rollbacks with managed types, `Massive` provides `IManaged<T>` interface, that allow you to customize saving of the component:
+To use rollbacks with managed types, `Massive` provides `ICopyable<T>` interface, that allow you to customize copying of the component:
 
 ```cs
-public struct Inventory : IManaged<Inventory>
+public struct Inventory : ICopyable<Inventory>
 {
 	public List<int> Items;
 
@@ -53,6 +53,4 @@ public void CopyTo(ref Inventory other)
 
 ---
 
-If you want to use some built-in managed types as rollback components, such as `string`, `List<T>`, `Type` etc. I would rather suggest you create a wrapper component that implements `IManaged<T>` and name it according to your use case of this component.
-
-Currently I have no plans to add individual customization features to the registry sets. But this is a subject for revision in the future.
+If you want to use some built-in managed types as rollback components, such as `string`, `List<T>`, `Type` etc. I would rather suggest you create a wrapper component that implements `ICopyable<T>` and name it according to your use case of this component.
