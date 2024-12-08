@@ -159,16 +159,18 @@ var filter = registry.Filter<Include<Position, Velocity>, Exclude<Renderer>>();
 Or you can manage them manually:
 
 ```cs
-var include = new SparseSet[]
-{
-	registry.Set<Position>(),
-	registry.Set<Velocity>()
-};
-var exclude = new SparseSet[]
-{
-	registry.Set<Renderer>()
-};
+// Super manual
+var include = new SparseSet[] {	registry.Set<Position>(), registry.Set<Velocity>() };
+var exclude = new SparseSet[] {	registry.Set<Renderer>() };
 var filter = new Filter(include, exclude);
+```
+
+```cs
+// Builder-like
+var filter = new DynamicFilter(registry)
+	.Include<Position>()
+	.Include<Velocity>()
+	.Exclude<Renderer>();
 ```
 
 After defining a filter, you can apply it to a view:
