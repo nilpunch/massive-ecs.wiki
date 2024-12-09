@@ -23,9 +23,10 @@ Prefer to use unmanaged types as components whenever possible. They are blittabl
 
 ## Rollbacks for managed components
 
-By default, managed components are copied as is, just like any blittable type. But this means that we copy all the managed references, not the data that these references point to. So, the components data will not be saved and the rollbacks will not work properly.
+By default, managed components are copied by value, which means the references themselves are copied, not the actual data they point to. As a result, the component's data isn’t preserved, and rollbacks won’t work correctly.
 
-To use rollbacks with managed types, `Massive` provides `ICopyable<T>` interface, that allow you to customize copying of the component:
+To use rollbacks with managed types, `Massive` provides the `ICopyable<T>` interface. This allows you to define exactly how a component is copied.  
+Here’s an example:
 
 ```cs
 public struct Inventory : ICopyable<Inventory>
@@ -39,8 +40,8 @@ public struct Inventory : ICopyable<Inventory>
 }
 ```
 
-We define the method that will be used to perform component copying.  
-In this example, a new list is allocated for each copy, which is not very good, so we can cache it:
+In this example, the `CopyTo` method creates a new list for each copy, which works but isn’t very efficient.  
+To improve this, we can reuse an existing list like this:
 
 ```cs
 public void CopyTo(ref Inventory other)
