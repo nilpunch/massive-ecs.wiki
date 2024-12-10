@@ -189,17 +189,17 @@ Or you can combine a filter with a view on-the-fly:
 // Full filter
 registry.View().Filter<Include<Position, Velocity>, Exclude<Renderer>>();
 
-// Include filter
+// Include-only filter
 registry.View().Include<Position, Velocity>();
 
-// Exclude filter
+// Exclude-only filter
 registry.View().Exclude<Renderer>();
 ```
 
 You can further filter entities using `ForEach` with extended parameters:
 
 ```cs
-// Iterate entities that have at least Position and Velocity and without Renderer
+// Iterate entities that have at least Position and Velocity and no Renderer
 registry.View().Exclude<Renderer>().ForEach((int entityId, ref Position position, ref Velocity velocity) =>
 {
 });
