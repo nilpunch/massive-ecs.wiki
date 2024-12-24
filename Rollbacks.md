@@ -51,6 +51,8 @@ set.Rollback(0);
 set.Rollback(0);
 ```
 
+### Rolling back beyond the last saved frame
+
 To rollback further than the last saved frame, pass a value greater than `0` to `Rollback(frames)`:
 
 ```cs
@@ -61,9 +63,12 @@ set.Assign(2);
 // Save the state
 set.SaveFrame();
 
-// Restore to the previous SaveFrame() call (erases the most recent saved frame)
+// Restore to the previous SaveFrame() call
+// This also erases the most recent saved frame
 set.Rollback(1);
 ```
+
+### Checking available rollback frames
 
 To check how many frames you can rollback, use the `CanRollbackFrames` property:
 
