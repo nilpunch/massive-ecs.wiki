@@ -8,7 +8,7 @@ For each data structure like `SparseSet`, `DataSet<T>`, or `Entities`, there is 
 
 The _Massive_ versions extend the functionality of their base classes, providing the same API with added rollback capabilities.
 
-To use these data structures in a `Registry`, there is a `MassiveRegistry` class:
+To use these data structures with a `Registry`, there is a `MassiveRegistry` class:
 
 ```cs
 var registry = new MassiveRegistry();
