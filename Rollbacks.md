@@ -64,7 +64,7 @@ set.Assign(2);
 set.SaveFrame();
 
 // Restore to the previous SaveFrame() call
-// This also erases the most recent saved frame
+// This also erases the most recent saved state
 set.Rollback(1);
 ```
 
