@@ -1,7 +1,24 @@
-# (WIP)
+# Ideology
 
-Each `Massive` data structure contains a cyclic buffer of its states, allowing entire data to be copied or restored in one operation.  
-The `MassiveRegistry` utilizes these data structures internally, providing the same ECS implementation but with rollback capabilities.
+For each data structure like `SparseSet`, `DataSet<T>`, or `Entities`, there is a corresponding _Massive_ version:
+
+- `MassiveSparseSet`
+- `MassiveDataSet<T>`
+- `MassiveEntities`
+
+The _Massive_ versions extend the functionality of their base classes, providing the same API with added rollback capabilities.
+
+To use these data structures with a `Registry`, there is a `MassiveRegistry` class:
+
+```cs
+var registry = new MassiveRegistry();
+```
+
+It is fully backward-compatible with the standard `Registry` class.
+
+# Massive API
+
+WIP
 
 # Managed components
 
