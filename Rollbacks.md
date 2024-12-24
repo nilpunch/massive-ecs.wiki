@@ -20,7 +20,7 @@ It is fully backward-compatible with the standard `Registry` class, just like al
 
 Here’s how to use the Massive classes for saving and rolling back states.
 
-### Saving the current state
+## Saving the current state
 
 Use the `SaveFrame()` method to save the current state:
 
@@ -35,7 +35,7 @@ set.Assign(1);
 set.SaveFrame();
 ```
 
-### Rolling back to a previous state
+## Rolling back to a previous state
 
 To rollback to the most recent saved state, use the `Rollback(frames)` method:
 
@@ -51,7 +51,7 @@ set.Rollback(0);
 set.Rollback(0);
 ```
 
-### Rolling back beyond the last saved frame
+## Rolling back beyond the last saved frame
 
 To rollback further than the last saved frame, pass a value greater than `0` to `Rollback(frames)`:
 
@@ -68,7 +68,7 @@ set.SaveFrame();
 set.Rollback(1);
 ```
 
-### Checking available rollback frames
+## Checking available rollback frames
 
 To check how many frames you can rollback, use the `CanRollbackFrames` property:
 
