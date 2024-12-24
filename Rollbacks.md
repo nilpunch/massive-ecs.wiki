@@ -18,7 +18,8 @@ It is fully backward-compatible with the standard `Registry` class, just like al
 
 # Save/Rollback API
 
-Here’s how to use the Massive classes for saving and rolling back states.
+Here’s how to use the Massive classes for saving and rolling back frames.  
+The term "frames" refers to snapshots of states.
 
 ## Saving the current state
 
@@ -63,8 +64,8 @@ set.Assign(2);
 // Save the state
 set.SaveFrame();
 
-// Restore to the previous SaveFrame() call
-// This also erases the most recent saved state
+// Restore to the previous SaveFrame() call.
+// This also erases the most recent saved frame
 set.Rollback(1);
 ```
 
@@ -75,7 +76,8 @@ To check how many frames you can rollback, use the `CanRollbackFrames` property:
 ```cs
 var canRollbackFrames = set.CanRollbackFrames;
 
-// Restore to the oldest saved state
+// Calling Rollback() with this value restores to the oldest saved frame.
+// Using a value greater than this will throw an error
 set.Rollback(canRollbackFrames);
 ```
 
@@ -84,8 +86,6 @@ set.Rollback(canRollbackFrames);
 var set = new MassiveSparseSet();
 set.SaveFrame(); // Save an initial empty frame to enable rollbacks
 ```
-
-Also, calling `Rollback(frames)` with a value greater than `CanRollbackFrames` will throw an error.
 
 # Managed components
 
