@@ -14,7 +14,7 @@ To use these data structures with a `Registry`, there is a `MassiveRegistry` cla
 var registry = new MassiveRegistry();
 ```
 
-It is fully backward-compatible with the standard `Registry` class, just like all other _Massive_ classes.
+It is fully backward-compatible with the standard `Registry` class, just like all other _Massive_ classes are with their standard versions.
 
 # Save/Rollback API
 
