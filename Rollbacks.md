@@ -73,8 +73,10 @@ set.Rollback(1);
 To check how many frames you can rollback, use the `CanRollbackFrames` property:
 
 ```cs
-// Guarantees restoration to the first SaveFrame() call
-set.Rollback(set.CanRollbackFrames);
+var canRollbackFrames = set.CanRollbackFrames;
+
+// Restore to the oldest available SaveFrame() call
+set.Rollback(canRollbackFrames);
 ```
 
 **Note:** `CanRollbackFrames` can be negative if there are no saved frames. Calling `Rollback()` in this state will throw an error. To avoid this, ensure at least one saved frame exists immediately after creating a `Massive` object:
@@ -82,6 +84,8 @@ set.Rollback(set.CanRollbackFrames);
 var set = new MassiveSparseSet();
 set.SaveFrame(); // Save an initial empty frame to enable rollbacks
 ```
+
+Also, calling `Rollback(frames)` with a value greater than `CanRollbackFrames` will throw an error.
 
 # Managed components
 
