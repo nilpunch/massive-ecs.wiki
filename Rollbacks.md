@@ -1,4 +1,4 @@
-# Ideology
+# Massive classes
 
 For each data structure like `SparseSet`, `DataSet<T>`, or `Entities`, there is a corresponding _Massive_ version:
 
