@@ -75,7 +75,7 @@ To check how many frames you can rollback, use the `CanRollbackFrames` property:
 ```cs
 var canRollbackFrames = set.CanRollbackFrames;
 
-// Restore to the oldest available SaveFrame() call
+// Restore to the oldest saved state
 set.Rollback(canRollbackFrames);
 ```
 
