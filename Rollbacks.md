@@ -38,7 +38,7 @@ set.SaveFrame();
 
 ## Rolling back to a previous state
 
-To rollback to the most recent saved state, use the `Rollback(frames)` method:
+To rollback to the most recent saved state, use the `Rollback(0)` method:
 
 ```cs
 // Make more changes
