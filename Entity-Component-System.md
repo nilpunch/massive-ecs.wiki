@@ -10,8 +10,8 @@ var registry = new Registry();
 
 ## Structure
 
-The `Entity` type implements the concept of entity identifier. An entity (the E of an ECS) consists of an index and a generation. The index is used to retrieve data, while the generation ensures uniqueness when an index is reused.  
-Interestingly, no data structure in the library actually requires the generation for functionality. All operations work exclusively with indices.
+The `Entity` type implements the concept of entity identifier. An entity (the E of an ECS) consists of an index and a version. The index is used to retrieve data, while the version ensures uniqueness when an index is reused.  
+Interestingly, no data structure in the library actually requires the version for functionality. All operations work exclusively with indices.
 
 Components (the C of an ECS) are of any type, without any constraints. No need to register them nor their types. When the time comes, just use it and that's all.
 
@@ -33,8 +33,8 @@ int entityId = registry.Create();
 registry.Destroy(entityId);
 ```
 
-The ID itself doesn’t uniquely identify an entity but is temporarily associated with one.  
-Here’s how to get the associated `Entity` identifier:
+The ID uniquely identifies an entity only during its lifespan. Once the entity is destroyed, its ID will be reused.  
+Here’s how to get the more permanent `Entity` identifier from the associated ID:
 
 ```cs
 Entity entity = registry.GetEntity(entityId);
@@ -52,7 +52,7 @@ To check if an entity is alive, use `IsAlive` method:
 bool isAlive = registry.IsAlive(entity);
 ```
 
-**Note:** Almost every method in `Registry` works with either an `Entity` or an entity ID. When using an `Entity`, all methods in `Registry` verify that this specific entity with its current generation is alive. However, when using just an entity ID, operations will be performed on any entity with that ID, regardless of generation.
+**Note:** Almost every method in `Registry` works with either an `Entity` or an entity ID. When using an `Entity`, all methods in `Registry` verify that this specific entity with its current version is alive. However, when using just an entity ID, operations will be performed on any entity with that ID, regardless of version.
 
 ## Components
 
