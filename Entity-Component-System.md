@@ -263,7 +263,7 @@ Remember, you’re working directly with live entities and components without de
   	});
 
   	// Even if current entity may still be alive, its Position reference could be invalid.
-  	// But we can revalidate it to safely continue using it in the current iteration cycle
+  	// But we can revalidate it and continue using it in the current iteration cycle
   	if (registry.IsAlive(entityId))
   	{
   		position = ref registry.Get<Position>(entityId);
@@ -322,7 +322,7 @@ This option can increase the number of holes in packed arrays, as holes are not 
 Component instances are stored in `DataSet`.  
 A `DataSet` is a specialized version of `SparseSet`, containing all instances of a single component type along with the entity IDs to which they're assigned.  
 Data arrays are paged to maintain pointer stability upon additions, while Sparse and Packed arrays remain unpaged to optimize lookup performance.  
-All sets rearranges their items in order to keep the internal arrays tightly packed for optimal performance, unless full stability is enabled.
+All sets rearrange their items in order to keep the internal arrays tightly packed for optimal performance, unless a different packing strategy is used (when component stability is enabled, or during iterations).
 
 ## Empty type optimization
 
