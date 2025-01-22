@@ -350,14 +350,15 @@ When working with managed types, reducing GC allocations is often a priority.
 
 Fortunately, data sets do not automatically overwrite the memory when entities are assigned or unassigned for managed types, allowing us to reuse existing instances.
 
-For example, by adding a simple null check:
+Here is an example of how to reuse the `Inventory` component:
 
 ```cs
 class Inventory { public List<int> Items = new(); }
-// ...
-registry.Assign<Inventory>(entity);
 
-ref var inventory = registry.Get<Inventory>(entity);
+
+registry.Assign<Inventory>(entity); // Don't pass the data argument to Assign call
+
+ref var inventory = registry.Get<Inventory>(entity); // Retrieve the existing instance, if any
 inventory ??= new Inventory();
 inventory.Items.Clear();
 
