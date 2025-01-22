@@ -89,21 +89,8 @@ set.SaveFrame(); // Save an initial empty frame to enable rollbacks
 
 # Managed components
 
-In `Massive`, any type can be used as a component. Even classes will do. But there are some differences in their rollbacks.
-
-## Managed and unmanaged types
-
-In C#, there is two main category of types: managed and [unmanaged](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/unmanaged-types).
-
-A type is an unmanaged type if it's any of the following types:
-
-- `sbyte`, `byte`, `short`, `ushort`, `int`, `uint`, `long`, `ulong`, `nint`, `nuint`, `char`, `float`, `double`, `decimal`, or `bool`
-- Any [enum](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/enum) type
-- Any [pointer](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/unsafe-code#pointer-types) type
-- A [tuple](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/value-tuples) whose members are all of an unmanaged type
-- Any user-defined [struct](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct) type that contains fields of unmanaged types only
-
-Prefer to use unmanaged types as components whenever possible. They are blittable and therefore can be saved in very simple and efficient manner, what can not be said about managed components.
+In `Massive`, any type can be used as a component. Even classes will do. But there are some differences in their rollbacks.  
+For components, prefer using types that can be simply copied by value, as managed types are more complicated to work with.
 
 ## Rollbacks for managed components
 
