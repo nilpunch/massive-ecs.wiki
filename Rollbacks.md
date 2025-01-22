@@ -89,7 +89,8 @@ set.SaveFrame(); // Save an initial empty frame to enable rollbacks
 
 # Managed components
 
-In `Massive`, any type can be used as a component. Even classes will do. But there are some differences in their rollbacks.  
+In `Massive`, any type can be used as a component. Even classes will do. But there are some differences in their rollbacks.
+
 For components, prefer using types that can be simply copied by value, as managed types are more complicated to work with.
 
 ## Rollbacks for managed components
