@@ -75,10 +75,10 @@ var positions = registry.DataSet<Position>();
 positions.Assign(entityId, new Position());
 ```
 
-To check if an entity has a component, use `IsAssigned` method:
+To check if an entity has a component, use `Has` method:
 
 ```cs
-bool isAssigned = registry.IsAssigned<Position>(entity);
+bool hasComponent = registry.Has<Position>(entity);
 
 // Using data set:
 bool isAssigned = positions.IsAssigned(entityId);
