@@ -326,7 +326,7 @@ All sets rearrange their items in order to keep the internal arrays tightly pack
 
 ## Empty type optimization
 
-Empty type is such a type that has no fields, commonly known as _tag_.
+Empty type is a user-defined struct that has no fields, commonly known as _tag_.
 
 `Massive` handles these types in a special way, optimizing both in terms of performance and memory usage. However, this optimization brings specific behaviors worth noting.
 
