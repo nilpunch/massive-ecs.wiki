@@ -26,10 +26,10 @@ A `Registry` stores and manages entities and components.
 Here is how to construct and to destroy entities:
 
 ```cs
-// Creates a new entity with no components and returns its ID
+// Creates a new entity with no components and returns its ID.
 int entityId = registry.Create();
 
-// Destroys an entity and all its components
+// Destroys an entity and all its components.
 registry.Destroy(entityId);
 ```
 
@@ -63,7 +63,7 @@ The `Assign` method assign a given component to an entity:
 registry.Assign(entity, new Position());
 
 // Equivalent to:
-registry.Assign<Position>(entity); // Assigns without initializing data
+registry.Assign<Position>(entity); // Assigns without initializing data.
 registry.Get<Position>(entity) = new Position();
 ```
 
@@ -125,21 +125,21 @@ var view = registry.View();
 You can then iterate through entities in a few ways:
 
 ```cs
-// Using a foreach to iterate over all entities
+// Using a foreach to iterate over all entities.
 foreach (var entityId in view)
 {
 }
 
-// Using ForEach method
+// Using ForEach method to do the same.
 view.ForEach(entityId =>
 {
 });
 ```
 
-To iterate entities and components, you can use `ForEach` with extended parameters:
+To iterate components, you can use `ForEach` with extended parameters:
 
 ```cs
-// Iterates only entities with at least Position and Velocity components
+// Iterates only entities with at least Position and Velocity components.
 registry.View().ForEach((int entityId, ref Position position, ref Velocity velocity) =>
 {
 });
@@ -159,14 +159,14 @@ var filter = registry.Filter<Include<Position, Velocity>, Exclude<Renderer>>();
 Or you can manage them manually:
 
 ```cs
-// Super manual
+// Super manual.
 var include = new SparseSet[] {	registry.Set<Position>(), registry.Set<Velocity>() };
 var exclude = new SparseSet[] {	registry.Set<Renderer>() };
 var filter = new Filter(include, exclude);
 ```
 
 ```cs
-// Builder-like
+// Builder-like.
 var filter = new DynamicFilter(registry)
 	.Include<Position>()
 	.Include<Velocity>()
@@ -178,7 +178,7 @@ After defining a filter, you can apply it to a view:
 ```cs
 var view = registry.View().Filter(filter);
 
-// Iterate entities matching the filter
+// Iterate entities matching the filter.
 foreach (var entityId in view)
 {
 }
@@ -186,23 +186,38 @@ foreach (var entityId in view)
 
 Or you can combine a filter with a view on-the-fly:
 ```cs
-// Full filter
+// Full form.
 registry.View().Filter<Include<Position, Velocity>, Exclude<Renderer>>();
 
-// Include-only filter
+// Include-only.
 registry.View().Include<Position, Velocity>();
 
-// Exclude-only filter
+// Exclude-only.
 registry.View().Exclude<Renderer>();
 ```
 
 You can further filter entities using `ForEach` with extended parameters:
 
 ```cs
-// Iterate entities that have at least Position and Velocity and no Renderer
+// Iterate entities that have at least Position and Velocity and no Renderer.
 registry.View().Exclude<Renderer>().ForEach((int entityId, ref Position position, ref Velocity velocity) =>
 {
 });
+```
+
+And here is the most versatile form to iterate components using filters:
+
+```cs
+// Cache data sets of interest.
+var positions = registry.DataSet<Position>();
+var velocities = registry.DataSet<Velocity>();
+
+foreach (var entityId in registry.View().Filter<Include<Position, Velocity>, Exclude<Renderer>>())
+{
+	ref var position = ref positions.Get(entityId);
+	ref var velocity = ref velocities.Get(entityId);
+	// ...
+}
 ```
 
 ### Extensions
@@ -223,10 +238,10 @@ The library includes several built-in extension methods to simplify some common 
   ```
 * Fetching the first matching entity:
   ```cs
-  // Returns first matching entity or Entity.Dead if none
+  // Returns first matching entity or Entity.Dead if none.
   var first = registry.View().Include<Player>().FirstEntity();
 
-  // Returns first matching entity ID or Constants.InvalidId if none
+  // Returns first matching entity ID or Constants.InvalidId if none.
   var firstId = registry.View().Include<Player>().First();
   ```
 
@@ -247,7 +262,7 @@ Remember, you’re working directly with live entities and components without de
   		registry.Assign<Velocity>(entityId);
   	}
 
-  	// References to current entity components still actual
+  	// References to current entity components still actual.
   	position.X += velocity.X * deltaTime;
   	position.Y += velocity.Y * deltaTime;
   });
@@ -263,7 +278,7 @@ Remember, you’re working directly with live entities and components without de
   	});
 
   	// Even if current entity may still be alive, its Position reference could be invalid.
-  	// But we can revalidate it and continue using it in the current iteration cycle
+  	// But we can revalidate it and continue using it in the current iteration cycle.
   	if (registry.IsAlive(entityId))
   	{
   		position = ref registry.Get<Position>(entityId);
@@ -272,13 +287,13 @@ Remember, you’re working directly with live entities and components without de
   ```
 * Using these operations in separate iterations **guarantees** that each matching entity will appear only once.  
   ```cs
-  // Create/assign any amount
+  // Create/assign any amount.
   view.ForEach((int entityId, ref Position position) =>
   {
   	registry.Assign<Velocity>(entityId);
   });
 
-  // Destroy/unassign any amount
+  // Destroy/unassign any amount.
   view.ForEach((ref Position position, ref Velocity velocity) =>
   {
   	registry.Unassign<Position>(entityId);
@@ -355,12 +370,11 @@ Here is an example of how to reuse the `Inventory` component:
 ```cs
 class Inventory { public List<int> Items = new(); }
 
+registry.Assign<Inventory>(entity); // Don't pass the data argument to Assign.
 
-registry.Assign<Inventory>(entity); // Don't pass the data argument to Assign call
-
-ref var inventory = registry.Get<Inventory>(entity); // Retrieve the existing instance, if any
+ref var inventory = registry.Get<Inventory>(entity); // Retrieve what was there.
 inventory ??= new Inventory();
 inventory.Items.Clear();
 
-// Inventory is properly reused and ready
+// Done. Inventory instance is properly reused and ready.
 ```
