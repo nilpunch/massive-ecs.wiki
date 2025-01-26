@@ -359,7 +359,9 @@ This optimization can be disabled by setting `StoreEmptyTypesAsDataSets` to _tru
 var registry = new Registry(new RegistryConfig() { StoreEmptyTypesAsDataSets = true; })
 ```
 
-## Packing and holes (TODO)
+## Packing and holes
+
+WIP ¯\\\_(ツ)\_/¯
 
 ## Components as Object Pools
 
