@@ -348,7 +348,7 @@ Empty type is a user-defined struct that has no fields, commonly known as _tag_.
 When an empty type is detected, it’s backed by a `SparseSet` instead of a `DataSet`. The key difference is that a `SparseSet` does not store any component data, only the entity IDs to which this component is assigned. So, there doesn't exist a way to `Get` instances of this component. Views will also throw if you try to retrieve their instances using `ForEach(ref T ...)` methods.  
 On the other hand, less memory is used, mainly because there doesn't exist any instance of the component, no matter how many entities it is assigned to.
 
-In general, none of the feature offered by the library is affected, but for the ones that require to return actual instances.
+In general, none of the features offered by the library is affected, but for the ones that require to return actual instances.
 Here are some practical tips for using empty types:
 - Use `registry.Set<T>()` instead of `registry.DataSet<T>()`.
 - Avoid using `registry.Get<T>()` with empty types.
@@ -358,6 +358,8 @@ This optimization can be disabled by setting `StoreEmptyTypesAsDataSets` to _tru
 ```cs
 var registry = new Registry(new RegistryConfig() { StoreEmptyTypesAsDataSets = true; })
 ```
+
+## Packing and holes (TODO)
 
 ## Components as Object Pools
 
