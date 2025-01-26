@@ -10,8 +10,8 @@ var registry = new Registry();
 
 ## Structure
 
-The `Entity` type implements the concept of entity identifier. An entity (the E of an ECS) consists of an index and a version. The index is used to retrieve data, while the version ensures uniqueness when an index is reused.  
-Interestingly, no data structure in the library actually requires the version for functionality. All operations work exclusively with indices.
+The `Entity` type implements the concept of entity identifier. An entity (the E of an ECS) consists of an ID and a version. The ID is used to retrieve data, while the version ensures uniqueness when an ID is reused.  
+Actually, no data structure in the library requires the version for functionality. All operations work exclusively with IDs.
 
 Components (the C of an ECS) are of any type, without any constraints. No need to register them nor their types. When the time comes, just use it and that's all.
 
