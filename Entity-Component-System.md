@@ -323,14 +323,14 @@ Overall, there are no restrictions, just certain behaviors to keep in mind.
 
 ### Consistent iteration
 
-To prevent new matching entities from appearing during the current iteration, use a stricter packing option when creating the view:  
+To prevent new matching entities from appearing during the current iteration, you must ensure that there are no holes beforehand, or use a stricter packing option when creating the view:  
 ```cs
 var view = registry.View(Packing.WithPersistentHoles);
 ```
 
 With this option, you can only decrease the number of matching entities in the current iteration. Even briefly unassigning and reassigning a component to the same entity will cause it to disappear from the current iteration.
 
-This option can increase the number of holes in packed arrays, as holes are not automatically filled in this mode. Use it only when absolutely necessary. By default, views use `Packing.WithHoles` when iterating, which balances predictability and packing efficiency.
+This option can increase the number of holes in packed arrays, since holes are not automatically filled in this mode. Use it only when absolutely necessary. By default, views use `Packing.WithHoles` when iterating, which balances predictability and packing efficiency.
 
 # Storage
 
