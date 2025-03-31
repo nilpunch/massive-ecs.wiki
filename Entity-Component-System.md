@@ -59,13 +59,13 @@ bool isAlive = world.IsAlive(entity);
 Components can be added to or removed from entities at any time.
 
 The `Add` method adds a given component to an entity.  
-It functions similarly to a `HashSet`, returning `true` if the component is added and `false` if it is already present.
+Similarly to a `HashSet`, it returns `true` if the component is added and `false` if it is already present.
 
 ```cs
 world.Add<Position>(entity); // Adds the component without initializing data.
 world.Get<Position>(entity) = new Position();
 
-// There is an equivalent shortcut for these two operations:
+// There is an equivalent method for these two operations:
 world.Set(entity, new Position());
 ```
 
@@ -83,13 +83,13 @@ To check if an entity has a component, use `Has` method:
 bool hasComponent = world.Has<Position>(entity);
 
 // Using data set:
-bool hasComponent = positions.Has(entityId);
+bool hasPosition = positions.Has(entityId);
 ```
 
 To remove a component from an entity, use `Remove` method:
 
 ```cs
-world.Remove<Position>(entity);
+bool wasPresent = world.Remove<Position>(entity);
 
 // Using data set:
 positions.Remove(entityId);
@@ -352,7 +352,7 @@ On the other hand, less memory is used, mainly because there doesn't exist any i
 
 In general, none of the features offered by the library is affected, but for the ones that require to return actual instances.
 Here are some practical tips for using empty types:
-- Use `world.Set<T>()` instead of `world.DataSet<T>()`.
+- Use `world.SparseSet<T>()` instead of `world.DataSet<T>()`.
 - Avoid using `world.Get<T>()` with empty types.
 - Avoid using empty types as generic arguments in `ForEach(ref T ...)` methods.
 
