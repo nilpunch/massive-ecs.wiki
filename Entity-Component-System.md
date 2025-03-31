@@ -65,7 +65,7 @@ Similarly to a `HashSet`, it returns `true` if the component is added and `false
 world.Add<Position>(entity); // Adds the component without initializing data.
 world.Get<Position>(entity) = new Position();
 
-// There is an equivalent method for these two operations:
+// There is a shortcut for these two operations:
 world.Set(entity, new Position());
 ```
 
