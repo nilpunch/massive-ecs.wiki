@@ -56,15 +56,17 @@ bool isAlive = world.IsAlive(entity);
 
 ## Components
 
-Components are assigned to or removed from entities at any time.  
-The `Assign` method assign a given component to an entity:
+Components can be added to or removed from entities at any time.
+
+The `Add` method adds a given component to an entity.  
+It functions similarly to a `HashSet`, returning `true` if the component is added and `false` if it is already present.
 
 ```cs
-world.Assign(entity, new Position());
-
-// Equivalent to:
-world.Assign<Position>(entity); // Assigns without initializing data.
+world.Add<Position>(entity); // Adds the component without initializing data.
 world.Get<Position>(entity) = new Position();
+
+// There is an equivalent shortcut for these two operations:
+world.Set(entity, new Position());
 ```
 
 Alternatively, you can work directly with component via the `DataSet`:
@@ -72,7 +74,7 @@ Alternatively, you can work directly with component via the `DataSet`:
 ```cs
 var positions = world.DataSet<Position>();
 
-positions.Assign(entityId, new Position());
+positions.Set(entityId, new Position());
 ```
 
 To check if an entity has a component, use `Has` method:
@@ -81,21 +83,21 @@ To check if an entity has a component, use `Has` method:
 bool hasComponent = world.Has<Position>(entity);
 
 // Using data set:
-bool isAssigned = positions.IsAssigned(entityId);
+bool hasComponent = positions.Has(entityId);
 ```
 
-To remove a component from an entity, use `Unassign` method:
+To remove a component from an entity, use `Remove` method:
 
 ```cs
-world.Unassign<Position>(entity);
+world.Remove<Position>(entity);
 
 // Using data set:
-positions.Unassign(entityId);
+positions.Remove(entityId);
 ```
 
 The `Clear` method works similarly and is used to either:
 
-- Unassign all instances of the given component from the entities that own them:  
+- Removes all instances of the given component from the entities that own them:  
   ```cs
   world.Clear<Position>();
   
@@ -249,7 +251,7 @@ The library includes several built-in extension methods to simplify some common 
 
 Remember, you’re working directly with live entities and components without deferred commands or shadow copies, so there are naturally some quirks to be aware of:
 
-* Creating many entities and assigning components is allowed and will never invalidate existing references.  
+* Creating many entities and adding components is allowed and will never invalidate existing references.  
   May or may not cause the involved entities to appear in the current iteration, when leading set has holes.  
   To prevent new matching entities from appearing, check out [consistent iteration](#consistent-iteration).
   ```cs
@@ -258,8 +260,8 @@ Remember, you’re working directly with live entities and components without de
   	for (int i = 0; i < 1000; ++i)
   	{
   		var entityId = world.Create();
-  		world.Assign<Position>(entityId);
-  		world.Assign<Velocity>(entityId);
+  		world.Add<Position>(entityId);
+  		world.Add<Velocity>(entityId);
   	}
 
   	// References to current entity components still actual.
@@ -267,7 +269,7 @@ Remember, you’re working directly with live entities and components without de
   	position.Y += velocity.Y * deltaTime;
   });
   ```
-* Destroying many entities and unassigning components is also allowed but could invalidate existing references.  
+* Destroying many entities and removing components is also allowed but could invalidate existing references.  
   Can decrease the number of matching entities in the current iteration.  
   ```cs
   view.ForEach((int entityId, ref Position position) =>
@@ -287,16 +289,16 @@ Remember, you’re working directly with live entities and components without de
   ```
 * Using these operations in separate iterations **guarantees** that each matching entity will appear only once.  
   ```cs
-  // Create/assign any amount.
+  // Create/add any amount.
   view.ForEach((int entityId, ref Position position) =>
   {
-  	world.Assign<Velocity>(entityId);
+  	world.Add<Velocity>(entityId);
   });
 
-  // Destroy/unassign any amount.
+  // Destroy/remove any amount.
   view.ForEach((ref Position position, ref Velocity velocity) =>
   {
-  	world.Unassign<Position>(entityId);
+  	world.Remove<Position>(entityId);
   });
   ```
 * Combining these operations is also fine but may introduce matching entities that the user might not anticipate.  
@@ -306,12 +308,12 @@ Remember, you’re working directly with live entities and components without de
   {
   	view.ForEach((int entityId, ref Position position, ref Velocity velocity) =>
   	{
-  		world.Unassign<Position>(entityId);
+  		world.Remove<Position>(entityId);
   	});
 
   	view.ForEach((int entityId, ref Velocity velocity) =>
   	{
-  		world.Assign<Position>(entityId);
+  		world.Add<Position>(entityId);
   	});
   });
   ```
@@ -328,14 +330,14 @@ To prevent new matching entities from appearing during the current iteration, yo
 var view = world.View(Packing.WithPersistentHoles);
 ```
 
-With this option, you can only decrease the number of matching entities in the current iteration. Even briefly unassigning and reassigning a component to the same entity will cause it to disappear from the current iteration.
+With this option, you can only decrease the number of matching entities in the current iteration. Even briefly removing and re-adding a component to the same entity will cause it to disappear from the current iteration.
 
 This option can increase the number of holes in packed arrays, since holes are not automatically filled in this mode. Use it only when absolutely necessary. By default, views use `Packing.WithHoles` when iterating, which balances predictability and packing efficiency.
 
 # Storage
 
 Component instances are stored in `DataSet`.  
-A `DataSet` is a specialized version of `SparseSet`, containing all instances of a single component type along with the entity IDs to which they're assigned.  
+A `DataSet` is a specialized version of `SparseSet`, containing all instances of a single component type along with the entity IDs to which they're added.  
 Data arrays are paged to maintain pointer stability upon additions, while Sparse and Packed arrays remain unpaged to optimize lookup performance.  
 All sets rearrange their items in order to keep the internal arrays tightly packed for optimal performance, unless a different packing strategy is used (when component stability is enabled, or during iterations).
 
@@ -345,8 +347,8 @@ Empty type is a user-defined struct that has no fields, commonly known as _tag_.
 
 `Massive` handles these types in a special way, optimizing both in terms of performance and memory usage. However, this optimization brings specific behaviors worth noting.
 
-When an empty type is detected, it’s backed by a `SparseSet` instead of a `DataSet`. The key difference is that a `SparseSet` does not store any component data, only the entity IDs to which this component is assigned. So, there doesn't exist a way to `Get` instances of this component. Views will also throw if you try to retrieve their instances using `ForEach(ref T ...)` methods.  
-On the other hand, less memory is used, mainly because there doesn't exist any instance of the component, no matter how many entities it is assigned to.
+When an empty type is detected, it’s backed by a `SparseSet` instead of a `DataSet`. The key difference is that a `SparseSet` does not store any component data, only the entity IDs to which this component is added. So, there doesn't exist a way to `Get` instances of this component. Views will also throw if you try to retrieve their instances using `ForEach(ref T ...)` methods.  
+On the other hand, less memory is used, mainly because there doesn't exist any instance of the component, no matter how many entities it is added to.
 
 In general, none of the features offered by the library is affected, but for the ones that require to return actual instances.
 Here are some practical tips for using empty types:
@@ -367,14 +369,14 @@ WIP ¯\\\_(ツ)\_/¯
 
 When working with managed types, reducing GC allocations is often a priority.
 
-Fortunately, data sets do not automatically overwrite the memory when entities are assigned or unassigned for managed types, allowing us to reuse existing instances.
+Fortunately, data sets do not automatically overwrite the memory when entities are added or removed for managed types, allowing us to reuse existing instances.
 
 Here is an example of how to reuse the `Inventory` component:
 
 ```cs
 class Inventory { public List<int> Items = new(); }
 
-world.Assign<Inventory>(entity); // Don't pass the data argument to Assign.
+world.Add<Inventory>(entity);
 
 ref var inventory = world.Get<Inventory>(entity); // Retrieve what was there.
 inventory ??= new Inventory();
