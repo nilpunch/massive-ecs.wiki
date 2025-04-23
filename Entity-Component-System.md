@@ -162,8 +162,8 @@ Or you can manage them manually:
 
 ```cs
 // Super manual.
-var include = new SparseSet[] {	world.Set<Position>(), world.Set<Velocity>() };
-var exclude = new SparseSet[] {	world.Set<Renderer>() };
+var include = new SparseSet[] {	world.SparseSet<Position>(), world.SparseSet<Velocity>() };
+var exclude = new SparseSet[] {	world.SparseSet<Renderer>() };
 var filter = new Filter(include, exclude);
 ```
 
