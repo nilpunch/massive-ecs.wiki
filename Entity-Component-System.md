@@ -348,41 +348,41 @@ There are no restrictions on the type of components, but they are handled differ
 
 ### Data reset _(after a component is added)_
 
-**Unmanaged components** always reset their data after being added.  
-You can customize the reset value by defining a static property marked with the `[DefaultValue]` attribute:
-```cs
-public struct Orientation
-{
-	public Quaternion Rotation;
+* Unmanaged components always reset their data after being added.  
+  You can customize the reset value by defining a static property marked with the `[DefaultValue]` attribute:  
+  ```cs
+  public struct Orientation
+  {
+  	public Quaternion Rotation;
 
-	[DefaultValue]
-	public static Orientation Default => new Orientation()
-	{
-		Rotation = Quaternion.Identity
-	};
-}
-```
+  	[DefaultValue]
+  	public static Orientation Default => new Orientation()
+  	{
+  		Rotation = Quaternion.Identity
+  	};
+  }
+  ```
 
-**Managed components** do not reset their data, allowing them to be reused and avoid garbage allocations. ([example here](#components-as-object-pools))
+* Managed components do not reset their data, allowing them to be reused and avoid garbage allocations. ([example here](#components-as-object-pools))
 
 ### Data copying _(when cloning entities or the whole world)_
 
-**Unmanaged components** are always copied by value.  
+* Unmanaged components are always copied by value.  
 
-**Managed components** are also copied by value by default, but this behavior can be customized by implementing `ICopyable<T>`:
-```cs
-public struct Inventory : ICopyable<Inventory>
-{
-	public List<int> Items;
+* Managed components are also copied by value by default, but this behavior can be customized by implementing `ICopyable<T>`:  
+  ```cs
+  public struct Inventory : ICopyable<Inventory>
+  {
+  	public List<int> Items;
 
-	public void CopyTo(ref Inventory other)
-	{
-		other.Items ??= new List<int>();
-		other.Items.Clear();
-		other.Items.AddRange(Items);
-	}
-}
-```
+  	public void CopyTo(ref Inventory other)
+  	{
+  		other.Items ??= new List<int>();
+  		other.Items.Clear();
+  		other.Items.AddRange(Items);
+  	}
+  }
+  ```
 
 ## Tags _(empty types)_
 
