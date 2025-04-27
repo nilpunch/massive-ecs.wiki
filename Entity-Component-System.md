@@ -341,22 +341,64 @@ A `DataSet` is a specialized version of `SparseSet`, containing all instances of
 Data arrays are paged to maintain pointer stability upon additions, while Sparse and Packed arrays remain unpaged to optimize lookup performance.  
 All sets rearrange their items in order to keep the internal arrays tightly packed for optimal performance, unless a different packing strategy is used (when component stability is enabled, or during iterations).
 
-## Empty type optimization
+## Types handling
 
-Empty type is a user-defined struct that has no fields, commonly known as _tag_.
+There are no restrictions on the type of components, but they are handled differently for performance reasons.
+
+### Data reset
+
+**Unmanaged components** always reset their data after being added.  
+You can customize the reset value by defining a static property marked with the `[DefaultValue]` attribute:
+```cs
+public struct Orientation
+{
+	public Quaternion Rotation;
+
+	[DefaultValue]
+	public static Orientation Default => new Orientation()
+	{
+		Rotation = Quaternion.Identity
+	};
+}
+```
+
+**Managed components** do not reset their data, allowing them to be reused and avoid garbage allocations. ([example here](#components-as-object-pools))
+
+### Data copying
+
+**Unmanaged components** are always copied by value.  
+
+**Managed components** are also copied by value by default, but this behavior can be customized by implementing `ICopyable<T>`:
+```cs
+public struct Inventory : ICopyable<Inventory>
+{
+	public List<int> Items;
+
+	public void CopyTo(ref Inventory other)
+	{
+		other.Items ??= new List<int>();
+		other.Items.Clear();
+		other.Items.AddRange(Items);
+	}
+}
+```
+
+## Tags (empty types)
+
+Tag is a user-defined struct that has no fields.
 
 `Massive` handles these types in a special way, optimizing both in terms of performance and memory usage. However, this optimization brings specific behaviors worth noting.
 
-When an empty type is detected, it’s backed by a `SparseSet` instead of a `DataSet`. The key difference is that a `SparseSet` does not store any component data, only the entity IDs to which this component is added. So, there doesn't exist a way to `Get` instances of this component. Views will also throw if you try to retrieve their instances using `ForEach(ref T ...)` methods.  
+When tag is detected, it’s backed by a `SparseSet` instead of a `DataSet`. The key difference is that a `SparseSet` does not store any component data, only the entity IDs to which this component is added. So, there doesn't exist a way to `Get` instances of this component. Views will also throw if you try to retrieve their instances using `ForEach(ref T ...)` methods.  
 On the other hand, less memory is used, mainly because there doesn't exist any instance of the component, no matter how many entities it is added to.
 
 In general, none of the features offered by the library is affected, but for the ones that require to return actual instances.
-Here are some practical tips for using empty types:
+Here are some tips for using tags:
 - Use `world.SparseSet<T>()` instead of `world.DataSet<T>()`.
 - Avoid using `world.Get<T>()` with empty types.
 - Avoid using empty types as generic arguments in `ForEach(ref T ...)` methods.
 
-This optimization can be disabled by setting `StoreEmptyTypesAsDataSets` to _true_ in `WorldConfig` when creating the `World`. In this case, empty types are treated like all other types.
+This optimization can be disabled by setting `StoreEmptyTypesAsDataSets` to _true_ in `WorldConfig` when creating the `World`. In this case, tags are treated like all other types.
 ```cs
 var world = new World(new WorldConfig() { StoreEmptyTypesAsDataSets = true; })
 ```
@@ -376,7 +418,7 @@ Here is an example of how to reuse the `Inventory` component:
 ```cs
 class Inventory { public List<int> Items = new(); }
 
-world.Add<Inventory>(entity);
+world.Add<Inventory>(entity); // Do not reset the data.
 
 ref var inventory = world.Get<Inventory>(entity); // Retrieve what was there.
 inventory ??= new Inventory();
