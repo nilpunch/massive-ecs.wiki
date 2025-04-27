@@ -332,7 +332,8 @@ var view = world.View(Packing.WithPersistentHoles);
 
 With this option, you can only decrease the number of matching entities in the current iteration. Even briefly removing and re-adding a component to the same entity will cause it to disappear from the current iteration.
 
-This option can increase the number of holes in packed arrays, since holes are not automatically filled in this mode. Use it only when absolutely necessary. By default, views use `Packing.WithHoles` when iterating, which balances predictability and packing efficiency.
+This option can increase the number of holes in packed arrays, since holes are not automatically filled in this mode. Use it only if you know that the created holes will be filled by another system or manually remove them by calling the Compact() method.
+By default, views iterate with `Packing.WithHoles`, balancing predictability and packing efficiency.
 
 # Storage
 
