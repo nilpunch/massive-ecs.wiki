@@ -346,7 +346,7 @@ All sets rearrange their items in order to keep the internal arrays tightly pack
 
 There are no restrictions on the type of components, but they are handled differently for performance reasons.
 
-### Data reset
+### Data reset _(after a component is added)_
 
 **Unmanaged components** always reset their data after being added.  
 You can customize the reset value by defining a static property marked with the `[DefaultValue]` attribute:
@@ -365,7 +365,7 @@ public struct Orientation
 
 **Managed components** do not reset their data, allowing them to be reused and avoid garbage allocations. ([example here](#components-as-object-pools))
 
-### Data copying
+### Data copying _(when cloning entities or the whole world)_
 
 **Unmanaged components** are always copied by value.  
 
@@ -384,7 +384,7 @@ public struct Inventory : ICopyable<Inventory>
 }
 ```
 
-## Tags (empty types)
+## Tags _(empty types)_
 
 Tag is a user-defined struct that has no fields.
 
