@@ -8,7 +8,7 @@ For each data structure like `SparseSet`, `DataSet<T>`, or `Entities`, there is 
 
 The _Massive_ versions extend the functionality of their base classes, providing the same API with added rollback capabilities.
 
-To use these data structures with a `World`, you can use the `MassiveWorld` class:
+To use rollbacks with a `World`, use the `MassiveWorld` class:
 
 ```cs
 var world = new MassiveWorld();
@@ -28,11 +28,11 @@ Use the `SaveFrame()` method to save the current state:
 ```cs
 var set = new MassiveSparseSet();
 
-// Make changes
+// Make changes.
 set.Assign(0);
 set.Assign(1);
 
-// Save the current state
+// Save the current state.
 set.SaveFrame();
 ```
 
@@ -41,14 +41,14 @@ set.SaveFrame();
 To rollback to the most recent saved state, use the `Rollback(0)` method:
 
 ```cs
-// Make more changes
+// Make more changes.
 set.Unassign(0);
 set.Assign(2);
 
-// Restore everything to the last SaveFrame() call
+// Restore everything to the last SaveFrame() call.
 set.Rollback(0);
 
-// You can call this repeatedly, it does not erase the last saved frame
+// You can call this repeatedly, it does not erase the last saved frame.
 set.Rollback(0);
 ```
 
@@ -57,15 +57,15 @@ set.Rollback(0);
 To rollback further than the last saved frame, pass a value greater than `0` to `Rollback(frames)`:
 
 ```cs
-// Make more changes again
+// Make more changes again.
 set.Unassign(0);
 set.Assign(2);
 
-// Save the state
+// Save the state.
 set.SaveFrame();
 
 // Restore to the previous SaveFrame() call.
-// This erases the most recent saved frame
+// This erases the most recent saved frame.
 set.Rollback(1);
 ```
 
@@ -77,19 +77,19 @@ To check how many frames you can rollback, use the `CanRollbackFrames` property:
 var canRollbackFrames = set.CanRollbackFrames;
 
 // Calling Rollback() with this value restores to the oldest saved frame.
-// Using a value greater than this will throw an error
+// Using a value greater than this will throw an error.
 set.Rollback(canRollbackFrames);
 ```
 
 **Note:** `CanRollbackFrames` can be negative if there are no saved frames. Calling `Rollback()` in this state will throw an error. To avoid this, ensure at least one saved frame exists after creating a _Massive_ object:
 ```cs
 var set = new MassiveSparseSet();
-set.SaveFrame(); // Save an initial empty frame to enable rollbacks
+set.SaveFrame(); // Save an initial empty frame to enable rollbacks.
 ```
 
 # Managed components
 
-In `Massive`, any type can be used as a component. Even classes will do. But there are some differences in their rollbacks.
+In `Massive`, any type can be used as a component. But there are some differences in their rollbacks.
 
 For components, prefer using types that can be simply copied by value, as managed types are more complicated to work with.
 
