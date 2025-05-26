@@ -342,13 +342,13 @@ A `DataSet` is a specialized version of `SparseSet`, containing all instances of
 Data arrays are paged to maintain pointer stability upon additions, while Sparse and Packed arrays remain unpaged to optimize lookup performance.  
 All sets rearrange their items in order to keep the internal arrays tightly packed for optimal performance, unless a different packing strategy is used (when component stability is enabled, or during iterations).
 
-## Types handling
+## Managed vs Unmanaged
 
 There are no restrictions on the type of components, but they are handled differently for performance reasons.
 
-### Data reset _(after a component is added)_
+### Component Initialization
 
-* Unmanaged components always reset their data after being added.  
+* Unmanaged components always reset their data to `default(T)` after being added.  
   You can customize the reset value by defining a static property marked with the `[DefaultValue]` attribute:  
   ```cs
   public struct Orientation
@@ -363,11 +363,13 @@ There are no restrictions on the type of components, but they are handled differ
   }
   ```
 
-* Managed components do not reset their data, allowing them to be reused and avoid garbage allocations. ([example here](#components-as-object-pools))
+* Managed components do not reset their data, allowing them to be reused and avoid unnecessary allocations. ([example here](#components-as-object-pools))
 
-### Data copying _(when cloning entities or the whole world)_
+### Component Copying
 
-* Unmanaged components are always copied by value.  
+Triggered when cloning entities or the entire world using the `Clone()` or `CopyTo()` method.
+
+* Unmanaged components are always copied by value.
 
 * Managed components are also copied by value by default, but this behavior can be customized by implementing `ICopyable<T>`:  
   ```cs
@@ -384,7 +386,7 @@ There are no restrictions on the type of components, but they are handled differ
   }
   ```
 
-## Tags _(empty types)_
+## Tags _(empty components)_
 
 Tag is a user-defined struct that has no fields.
 
@@ -396,8 +398,8 @@ On the other hand, less memory is used, mainly because there doesn't exist any i
 In general, none of the features offered by the library is affected, but for the ones that require to return actual instances.
 Here are some tips for using tags:
 - Use `world.SparseSet<T>()` instead of `world.DataSet<T>()`.
-- Avoid using `world.Get<T>()` with empty types.
-- Avoid using empty types as generic arguments in `ForEach(ref T ...)` methods.
+- Avoid using `world.Get<T>()` or `world.Set<T>()` with tags.
+- Avoid using tags as generic arguments in `ForEach(ref T ...)` methods.
 
 This optimization can be disabled by setting `StoreEmptyTypesAsDataSets` to _true_ in `WorldConfig` when creating the `World`. In this case, tags are treated like all other types.
 ```cs
@@ -410,18 +412,22 @@ WIP ¯\\\_(ツ)\_/¯
 
 ## Components as Object Pools
 
-When working with managed types, reducing GC allocations is often a priority.
+When working with managed components, reducing GC allocations is often a priority.
 
-Fortunately, data sets do not automatically overwrite the memory when entities are added or removed for managed types, allowing us to reuse existing instances.
+Fortunately, data sets do not automatically overwrite memory for managed components when entities are added or removed. This allows you to reuse existing instances instead of allocating new ones.
 
-Here is an example of how to reuse the `Inventory` component:
+Here's an example of how to reuse the `Inventory` component:
 
 ```cs
 class Inventory { public List<int> Items = new(); }
 
-world.Add<Inventory>(entity); // Do not reset the data.
+// Add managed component.
+world.Add<Inventory>(entity);
 
-ref var inventory = world.Get<Inventory>(entity); // Retrieve what was there.
+// Retrieve existing instance.
+ref var inventory = world.Get<Inventory>(entity);
+
+// Allocate new (if necessary) and clear it.
 inventory ??= new Inventory();
 inventory.Items.Clear();
 
