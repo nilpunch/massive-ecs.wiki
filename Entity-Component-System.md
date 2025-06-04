@@ -147,6 +147,8 @@ world.View().ForEach((int entityId, ref Position position, ref Velocity velocity
 });
 ```
 
+**Note:** Starting from version 20.0.0, `World` itself can be used as a `View`.
+
 ### Filters
 
 Filters allow you to refine which entities are iterated in a `View` by specifying included and excluded components.  
@@ -155,7 +157,7 @@ They are also cheap and non-intrusive, but you may want to cache them to remove 
 Here is a generic API to automatically create and cache filters:
 
 ```cs
-var filter = world.Filter<Include<Position, Velocity>, Exclude<Renderer>>();
+var filter = world.GetFilter<Include<Position, Velocity>, Exclude<Renderer>>();
 ```
 
 Or you can manage them manually:
