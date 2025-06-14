@@ -52,7 +52,8 @@ To check if an entity is alive, use `IsAlive` method:
 bool isAlive = world.IsAlive(entity);
 ```
 
-**Note:** Almost every method in `World` works with either an `Entity` or an entity ID. When using an `Entity`, all methods in `World` verify that this specific entity with its current version is alive. However, when using just an entity ID, operations will be performed on any entity with that ID, regardless of version.
+> [!IMPORTANT]
+> Almost every method in `World` works with either an `Entity` or an entity ID. When using an `Entity`, all methods in `World` verify that this specific entity with its current version is alive. However, when using just an entity ID, operations will be performed on any entity with that ID, regardless of version.
 
 ## Components
 
@@ -123,6 +124,8 @@ This is how to create a view:
 ```cs
 var view = world.View();
 ```
+> [!IMPORTANT]
+> Starting from version 20.0.0, `World` itself can be used as a `View`.
 
 You can then iterate through entities in a few ways:
 
@@ -146,8 +149,6 @@ world.View().ForEach((int entityId, ref Position position, ref Velocity velocity
 {
 });
 ```
-
-**Note:** Starting from version 20.0.0, `World` itself can be used as a `View`.
 
 ### Filters
 
