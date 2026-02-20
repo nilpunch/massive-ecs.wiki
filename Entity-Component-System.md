@@ -293,8 +293,6 @@ A `DataSet` is a specialized `BitSet` that contains all instances of a single co
 Data arrays are paged to maintain pointer stability when adding items.
 All sets store their items sparsely, and gaps are skipped efficiently using bitwise operations.
 
-## Managed vs Unmanaged
-
 There are no restrictions on component types. However, unmanaged components are preferred and come with built-in support for rollbacks and serialization.
 
 ## Component Initialization
