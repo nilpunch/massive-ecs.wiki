@@ -87,7 +87,7 @@ The `Add` method adds a given component to an entity.
 Similarly to a `HashSet`, it returns `true` if the component is added and `false` if it is already present.
 
 ```cs
-world.Add<Position>(entity); // Adds component without initializing data
+world.Add<Position>(entity); // Adds component without initializing data.
 world.Get<Position>(entity) = new Position();
 
 world.Set(entity, new Position()); // Adds component and sets its data.
