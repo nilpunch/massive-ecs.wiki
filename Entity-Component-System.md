@@ -297,7 +297,118 @@ Overall, there are no restrictions, just a few behaviors to keep in mind:
 * You can only decrease the number of matching entities in the current query.  
   Even briefly removing and re-adding a component on the same entity will make it disappear from the current query.
 
-## Systems (TODO)
+## Systems
+
+Systems allows you organize entity processing, making the architecture more manageable and complete.
+
+The `Systems` class is separated from the `World` and can be instantiated like this:
+
+```cs
+var systems = new Systems();
+```
+
+### Basic System
+
+To create a system that interacts with the `World`, inherit from the `WorldSystem` class:
+
+```cs
+public class SpawningSystem : WorldSystem
+{
+	public void DoSomething()
+	{
+		var entity = World.CreateEntity<Player>();
+	}
+}
+```
+
+### Registration
+
+Working with systems happens in three phases: registration, building, and running.
+
+To register systems, use one of the following methods:
+
+```cs
+systems.New<SpawningSystem>();           // Creates a system using the default constructor.
+systems.Instance(new SpawningSystem());  // Adds a concrete system instance.
+systems.New(() => new SpawningSystem()); // Registers a system using a factory delegate.
+```
+
+You can also pass `order` to all of them:
+
+```cs
+systems.New<SpawningSystem>(order: 0);
+systems.Instance(new SpawningSystem(), order: -1);
+systems.New(() => new SpawningSystem(), order: 0);
+
+```
+
+Systems with the same `order` are built in registration order.
+
+### Building
+
+Registration does not make systems immediately available for running. To run them, you must call `Build()`:
+
+```cs
+systems.Build(world);
+```
+
+Adding or removing registered systems after building does not invalidate already built systems.
+The `Build()` method can be called multiple times to rebuild systems after any registration changes.
+
+### Running
+
+To call methods on built systems, you must first define these methods:
+
+```cs
+public interface IUpdate : ISystemMethod<IUpdate, float>
+{
+	void Update(float deltaTime);
+
+	void ISystemMethod<IUpdate, float>.Run(float args) => Update(args);
+}
+
+public interface ICleanup : ISystemMethod<ICleanup>
+{
+	void Cleanup();
+
+	void ISystemMethod<ICleanup>.Run() => Cleanup();
+}
+```
+
+Now, a system can implement any number of these:
+
+```cs
+public class SpawningSystem : WorldSystem, IUpdate
+{
+	public void Update()
+	{
+		var entity = World.CreateEntity<Player>();
+	}
+}
+```
+
+And finally, you can run these methods at any time on built systems:
+
+```cs
+var deltaTime = 1f / 60;
+
+systems.Run<IUpdate, float>(deltaTime);
+
+systems.Run<ICleanup>();
+```
+
+### Advanced System Definition
+
+If you don't want to use built-in `WorldSystem`, you can implement `ISystem` yourself:
+
+```cs
+public class MovementSystem : ISystem
+{
+	void ISystem.Build(int id, Allocator allocator)
+	{
+	}
+}
+```
 
 # Storage
 
