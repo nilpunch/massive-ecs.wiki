@@ -34,7 +34,7 @@ world.Destroy(entityId);
 ```
 
 The ID uniquely identifies an entity only during its lifespan. Once the entity is destroyed, its ID will be reused.  
-Here’s how to get the more permanent `Entifier` identifier from the associated ID:
+Here’s how to get the more permanent `Entifier` from the associated ID:
 
 ```cs
 Entifier entifier = world.GetEntifier(entityId);
@@ -135,18 +135,27 @@ The `Clear` method works similarly and is used to either:
 
 ## Queries
 
-Queries are a non-intrusive way to iterate over entities and components without affecting other functionality or increasing memory usage.
+Queries are a way to iterate over entities and components without affecting other functionality or increasing memory usage.
 
-The `World` itself is a query. You can iterate over entities in a few ways:
+The `World` itself is a query:
 
 ```cs
-// Using a foreach to iterate over all entities.
+// Using a foreach to iterate over all entity IDs.
 foreach (var entityId in world)
 {
 }
 
-// Using ForEach method.
+// Using ForEach method to do the same.
 world.ForEach((int entityId) =>
+{
+});
+```
+
+To iterate components, you can use `ForEach` with extended parameters:
+
+```cs
+// Iterates only entities with at least Position and Velocity components.
+world.ForEach((int entityId, ref Position position, ref Velocity velocity) =>
 {
 });
 ```
@@ -161,13 +170,8 @@ foreach (var entity in world.Entities)
 world.ForEach((Entity entity) =>
 {
 });
-```
 
-To iterate components, you can use `ForEach` with extended parameters:
-
-```cs
-// Iterates only entities with at least Position and Velocity components.
-world.ForEach((int entityId, ref Position position, ref Velocity velocity) =>
+world.ForEach((Entity entity, ref Position position, ref Velocity velocity) =>
 {
 });
 ```
@@ -177,14 +181,11 @@ world.ForEach((int entityId, ref Position position, ref Velocity velocity) =>
 Queries allow you to refine which entities are iterated by specifying included and excluded components:
 
 ```cs
-// Full form.
-var query = world.Include<Position, Velocity>().Exclude<Renderer>();
+var includeOnly = world.Include<Position, Velocity>();
 
-// Include-only.
-var query = world.Include<Position, Velocity>();
+var excludeOnly = world.Exclude<Renderer>();
 
-// Exclude-only.
-var query = world.Exclude<Renderer>();
+var combined = world.Include<Position, Velocity>().Exclude<Renderer>();
 ```
 
 Or you can do it manually:
@@ -194,7 +195,7 @@ Or you can do it manually:
 var include = new BitSet[] { world.BitSet<Position>(), world.BitSet<Velocity>() };
 var exclude = new BitSet[] { world.BitSet<Renderer>() };
 var filter = new Filter(include, exclude);
-var query = world.Filter(filter);
+var query = new Query(world, filter);
 ```
 
 ```cs
@@ -203,27 +204,39 @@ var filter = new DynamicFilter(world)
 	.Include<Position>()
 	.Include<Velocity>()
 	.Exclude<Renderer>();
-var query = world.Filter(filter);
+var query = new Query(world, filter);
 ```
 
-After defining a filtered query, you can iterate entities matching the filter:
+After defining a filtered query, you can iterate matching entities just like with the `World`:
 
 ```cs
 foreach (var entityId in query)
 {
 }
+
+foreach (var entity in query.Entities)
+{
+}
+
+query.ForEach((int entityId) =>
+{
+});
+
+query.ForEach((Entity entity) =>
+{
+});
 ```
 
 You can further filter entities using `ForEach` with extended parameters:
 
 ```cs
 // Iterate entities that have at least Position and Velocity and no Renderer.
-world.Exclude<Renderer>().ForEach((Entity entity, ref Position position, ref Velocity velocity) =>
+world.Exclude<Renderer>().ForEach((int entityId, ref Position position, ref Velocity velocity) =>
 {
 });
 ```
 
-And here is the `foreach` form to iterate components using filters:
+And here is the full `foreach` form:
 
 ```cs
 // Iterate over rich entities. (simpler)
